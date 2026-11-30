@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Presensi Kegiatan",
+  "description": "Aplikasi Presensi Kegiatan Pegawai terintegrasi dengan SheetDB Google Sheets, dilengkapi kamera WebRTC, proteksi 1-device-1-absen, dan dashboard admin.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
