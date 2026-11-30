@@ -130,54 +130,31 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <!-- Header (Single Clean Row) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between h-14 sm:h-18 gap-2">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-4">
         <!-- Logo & Title -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-11 sm:w-11 sm:h-12 rounded-xl bg-white border-2 border-[#15803D]/35 ring-1 ring-[#FACC15]/60 p-1 flex items-center justify-center shadow-xs shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-white border border-[#15803D]/30 p-1 flex items-center justify-center shrink-0">
             <img src="/assets/aistudio/Logo_Al-Andalus_c7d889d5.png" alt="Logo Al-Andalus" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#136F38] truncate">Presensi Al-Andalus</h1>
-            <p class="text-[11px] text-slate-500 truncate" id="headerSubText">Pesantren Islam Internasional Al-Andalus &bull; SDM</p>
           </div>
         </div>
 
-        <!-- Role Tabs & Device Info -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-mono border border-slate-200" title="Device ID Anda">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span id="headerDeviceId" class="font-medium">DEV-...</span>
-          </div>
-
-          <nav class="flex p-0.5 sm:p-1 bg-[#15803D]/10 rounded-xl border border-[#15803D]/25 text-xs sm:text-sm font-semibold" aria-label="Tabs">
-            <button id="tabBtnPegawai" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all duration-200 text-[#FEF08A] bg-[#15803D] shadow-xs" onclick="switchTab('pegawai')">
-              <i data-lucide="user-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-              <span>Pegawai</span>
-            </button>
-            <button id="tabBtnAdmin" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900" onclick="switchTab('admin')">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-              <span id="tabAdminLabel">Admin / Petugas</span>
-            </button>
-          </nav>
-        </div>
-      </div>
-    </div>
-
-    <!-- Active Activity Banner Strip (Hijau Segar Al-Andalus + Aksen Kuning Emas Logo) -->
-    <div class="bg-gradient-to-r from-[#136F38] via-[#15803D] to-[#1A9347] border-t border-[#FACC15]/50 border-b-2 border-b-[#FACC15] text-white text-xs sm:text-sm py-2 px-4 shadow-inner">
-      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 font-medium min-w-0">
-          <i data-lucide="calendar" class="w-4 h-4 text-[#FDE047] shrink-0"></i>
-          <span class="text-[#FEF08A] font-semibold shrink-0">Acara Dipilih:</span>
-          <span id="bannerActiveKegiatan" class="font-bold text-white uppercase tracking-wide truncate">Memuat Kegiatan...</span>
-        </div>
-        <div class="flex items-center gap-2 text-[#FEF9C3] bg-[#0F532A]/60 px-2.5 py-0.5 rounded-md border border-[#FACC15]/40 text-xs shrink-0">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#FDE047]"></i>
-          <span id="liveClock" class="font-mono font-semibold">--:--:-- WIB</span>
-        </div>
+        <!-- Role Tabs -->
+        <nav class="flex p-0.5 sm:p-1 bg-[#15803D]/10 rounded-xl border border-[#15803D]/20 text-xs sm:text-sm font-semibold shrink-0" aria-label="Tabs">
+          <button id="tabBtnPegawai" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all duration-200 text-[#FEF08A] bg-[#15803D] shadow-xs whitespace-nowrap cursor-pointer" onclick="switchTab('pegawai')">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>Pegawai</span>
+          </button>
+          <button id="tabBtnAdmin" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer" onclick="switchTab('admin')">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span id="tabAdminLabel">Admin / Petugas</span>
+          </button>
+        </nav>
       </div>
     </div>
   </header>
@@ -199,21 +176,16 @@
               <i data-lucide="check-circle-2" class="w-8 h-8 text-[#FDE047]"></i>
             </div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Presensi Berhasil Dicatat</h2>
-            <p class="text-xs sm:text-sm text-[#FEF9C3] mt-1">Kartu Bukti Kehadiran Digital Pegawai</p>
-            <div class="mt-3 inline-block bg-[#0F532A]/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase text-[#FEF08A] border border-[#FACC15]/50">
-              1 Device &bull; 1 Kali Absen Terverifikasi
-            </div>
+            <p class="text-xs sm:text-sm text-[#FEF9C3] mt-1">Bukti Kehadiran Pegawai</p>
           </div>
 
           <div class="p-6 sm:p-8 space-y-6">
             <!-- Event Switcher Notice inside Pass Card -->
-            <div class="p-3 bg-gradient-to-r from-[#15803D]/10 to-[#FEF9C3]/50 border border-[#15803D]/30 rounded-xl flex items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 text-[#115E30] font-medium">
-                <i data-lucide="layers" class="w-4 h-4 text-[#15803D] shrink-0"></i>
-                <span>Ingin absen untuk kegiatan lain yang berjalan bersamaan?</span>
-              </div>
-              <button type="button" onclick="backToKegiatanPicker()" class="px-3 py-1.5 bg-[#15803D] hover:bg-[#136F38] text-[#FEF08A] font-bold rounded-lg border border-[#FACC15]/60 shadow-2xs shrink-0 transition cursor-pointer">
-                Pilih Kegiatan Lain
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 text-xs">
+              <span class="text-slate-500">Ingin presensi kegiatan lain?</span>
+              <button type="button" onclick="backToKegiatanPicker()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#15803D] hover:bg-[#136F38] text-[#FEF08A] font-bold rounded-lg border border-[#FACC15]/60 shrink-0 transition cursor-pointer">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Pilih Kegiatan Lain</span>
               </button>
             </div>
 
@@ -295,109 +267,75 @@
         </div>
       </div>
 
-      <!-- CARD 0 (LANGKAH 1): HALAMAN KHUSUS PILIH KEGIATAN AKTIF (TERPISAH DARI FORM PRESENSI) -->
-      <div id="kegiatanPickerCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 max-w-2xl mx-auto space-y-6">
-        <!-- Header Identitas Pesantren (Irisan Hijau Proporsional Al-Andalus & Kuning Emas Logo) -->
-        <div id="initialBrandHero" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#136F38] via-[#15803D] to-[#1E9E4F] border-b-4 border-[#FACC15] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 text-center sm:text-left shadow-md">
-          <div class="pointer-events-none absolute -right-8 -top-8 w-40 h-40 rounded-full bg-[#FDE047]/25 blur-2xl"></div>
-          <div class="pointer-events-none absolute right-6 bottom-0 w-28 h-14 rounded-full bg-[#FEF08A]/20 blur-xl"></div>
-          <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-2xl bg-white border-2 border-[#FACC15] p-1.5 flex items-center justify-center shadow-md shrink-0 relative z-10">
+      <!-- CARD 0 (LANGKAH 1): HALAMAN KHUSUS PILIH KEGIATAN AKTIF -->
+      <div id="kegiatanPickerCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+        <!-- Header Identitas Pesantren (Bersih & Ringkas) -->
+        <div id="initialBrandHero" class="rounded-2xl bg-gradient-to-br from-[#136F38] via-[#15803D] to-[#1E9E4F] border-b-4 border-[#FACC15] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
+          <div class="w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-white border-2 border-[#FACC15] p-1.5 flex items-center justify-center shrink-0">
             <img src="/assets/aistudio/Logo_Al-Andalus_c7d889d5.png" alt="Logo Pesantren Islam Internasional Al-Andalus" class="w-full h-full object-contain" />
           </div>
-          <div class="space-y-1 relative z-10">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FEF08A]/25 text-[#FEF9C3] border border-[#FDE047]/60">
-              Sistem Presensi Digital Terpadu
-            </div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight uppercase">
+          <div class="space-y-0.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
               Pesantren Islam Internasional Al-Andalus
             </h2>
             <p class="text-xs text-[#FEF9C3]">
-              Pilih kegiatan aktif yang Anda ikuti terlebih dahulu sebelum mengisi formulir presensi.
+              Pilih kegiatan yang Anda ikuti untuk mengisi presensi.
             </p>
           </div>
         </div>
 
-        <!-- Judul Langkah 1: Pilih Kegiatan -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-100">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#15803D] text-[#FEF08A] border border-[#FACC15]/70 flex items-center justify-center font-extrabold text-xs shrink-0 shadow-2xs">
-              1
-            </div>
-            <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Pilih Kegiatan Aktif</h3>
-              <p class="text-xs text-slate-500">Klik salah satu kegiatan di bawah ini untuk masuk ke formulir presensi</p>
-            </div>
+        <!-- Judul Daftar Kegiatan -->
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Pilih Kegiatan</h3>
+            <p id="pickerActiveCountBadge" class="text-xs text-slate-500">Memuat kegiatan aktif...</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="pickerActiveCountBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FEF9C3] text-[#115E30] border border-[#EAB308]/50">
-              Memuat...
-            </span>
-            <button
-              type="button"
-              onclick="refreshDaftarKegiatanPicker()"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
-              title="Muat ulang daftar kegiatan aktif"
-            >
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="pickerRefreshIcon"></i>
-              <span class="hidden sm:inline">Muat Ulang</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onclick="refreshDaftarKegiatanPicker()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition cursor-pointer"
+            title="Muat ulang daftar kegiatan"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="pickerRefreshIcon"></i>
+            <span class="hidden sm:inline">Muat Ulang</span>
+          </button>
         </div>
 
         <!-- Daftar Kartu Kegiatan Aktif -->
-        <div id="kegiatanCardsContainer" class="space-y-3">
-          <div class="p-6 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">
-            Memuat daftar kegiatan aktif dari Google Sheets...
+        <div id="kegiatanCardsContainer" class="space-y-2.5">
+          <div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+            Memuat daftar kegiatan aktif...
           </div>
         </div>
       </div>
 
-      <!-- CARD 2 (LANGKAH 2): Formulir Presensi Pegawai (Tampil Setelah Kegiatan Dipilih) -->
-      <div id="attendanceFormCard" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 max-w-2xl mx-auto space-y-6">
+      <!-- CARD 2 (LANGKAH 2): Formulir Presensi Pegawai -->
+      <div id="attendanceFormCard" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7 max-w-2xl mx-auto space-y-6">
 
-        <!-- Strip Kegiatan Terpilih + Tombol Kembali Pilih Kegiatan -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#136F38] via-[#15803D] to-[#1E9E4F] border-b-4 border-[#FACC15] text-white shadow-md space-y-3" id="kegiatanSelectorBox">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FEF08A]/20 text-[#FEF9C3] border border-[#FDE047]/60">
-              <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-[#FDE047]"></i>
-              <span>Kegiatan Terpilih</span>
-            </span>
-            <button
-              type="button"
-              onclick="backToKegiatanPicker()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[#FEF08A] border border-[#FACC15]/60 text-xs font-bold transition cursor-pointer backdrop-blur-xs"
-            >
-              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-              <span>Ganti Kegiatan</span>
-            </button>
-          </div>
-
-          <div>
+        <!-- Strip Kegiatan Terpilih + Tombol Ganti Kegiatan -->
+        <div class="p-4 rounded-xl bg-gradient-to-br from-[#136F38] via-[#15803D] to-[#1E9E4F] border-b-4 border-[#FACC15] text-white space-y-2" id="kegiatanSelectorBox">
+          <div class="flex items-start justify-between gap-3">
             <h2 id="selectedFormEventName" class="text-base sm:text-lg font-extrabold text-white leading-snug tracking-tight">
               -
             </h2>
+            <button
+              type="button"
+              onclick="backToKegiatanPicker()"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[#FEF08A] border border-[#FACC15]/50 text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Ganti</span>
+            </button>
           </div>
 
-          <!-- Active Event Info Strip -->
-          <div id="activeEventDetailsBadge" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#FEF9C3] pt-0.5 font-medium">
-            <div class="flex items-center gap-1.5">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FDE047]"></i>
-              <span id="activeEventLokasi">-</span>
-            </div>
-            <span class="text-white/40">&bull;</span>
-            <div class="flex items-center gap-1.5">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#FDE047]"></i>
-              <span id="activeEventTanggal">-</span>
-            </div>
-            <span class="text-white/40">&bull;</span>
-            <div class="flex items-center gap-1.5 text-[#115E30] bg-[#FEF9C3] px-2.5 py-0.5 rounded-md border border-[#EAB308]/60 font-semibold">
-              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#CA8A04]"></i>
-              <span id="activeEventWaktuText">Mulai: - | Toleransi: -</span>
-            </div>
-            <span class="text-white/40">&bull;</span>
-            <div class="flex items-center gap-1.5 font-mono text-[11px] text-[#FEF08A]/85">
-              <span id="activeEventId">KEG-...</span>
-            </div>
+          <!-- Active Event Info Strip (Unboxed Clean Metadata) -->
+          <div id="activeEventDetailsBadge" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#FEF9C3]/95">
+            <span id="activeEventLokasi">-</span>
+            <span class="text-white/40">&middot;</span>
+            <span id="activeEventTanggal">-</span>
+            <span class="text-white/40">&middot;</span>
+            <span id="activeEventWaktuText" class="font-medium text-[#FEF08A]">Mulai: -</span>
+            <span id="activeEventId" class="hidden"></span>
           </div>
         </div>
 
@@ -476,14 +414,9 @@
 
           <!-- SECTION B: STATUS KEHADIRAN & KETERANGAN -->
           <div class="space-y-3 pt-3 border-t border-slate-100" id="sectionStatusKehadiran">
-            <div class="flex items-center justify-between">
-              <label class="block text-sm font-semibold text-slate-800">
-                2. Status Kehadiran <span class="text-rose-500">*</span>
-              </label>
-              <span id="statusKehadiranBadge" class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                Hadir
-              </span>
-            </div>
+            <label class="block text-sm font-semibold text-slate-800">
+              2. Status Kehadiran <span class="text-rose-500">*</span>
+            </label>
 
             <!-- Radio pills -->
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label="Pilih Status Kehadiran">
@@ -539,30 +472,22 @@
           </div>
 
           <!-- SECTION C: FOTO BUKTI KEHADIRAN / SURAT -->
-          <div class="space-y-3 pt-2 border-t border-slate-100">
-            <div class="flex items-center justify-between">
-              <label class="block text-sm font-semibold text-slate-800" id="photoSectionTitle">
-                3. Foto Selfie Bukti Kehadiran <span class="text-rose-500" id="photoRequiredAsterisk">*</span>
-              </label>
-              <span id="cameraStatusBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-                Siap
-              </span>
-            </div>
+          <div class="space-y-3 pt-3 border-t border-slate-100">
+            <label class="block text-sm font-semibold text-slate-800" id="photoSectionTitle">
+              3. Foto Bukti Kehadiran <span class="text-rose-500" id="photoRequiredAsterisk">*</span>
+            </label>
 
-            <!-- Keterangan Khusus Apabila Pegawai Akhwat (Putri) -->
-            <div id="akhwatCameraNotice" class="p-3 rounded-xl bg-gradient-to-r from-[#16A34A]/12 via-[#15803D]/6 to-[#FEF08A]/50 border border-[#15803D]/30 text-[#115E30] text-xs flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-start gap-2">
-                <i data-lucide="info" class="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"></i>
-                <span>
-                  <strong>Keterangan Khusus Akhwat:</strong> Apabila <strong>Akhwat (Putri)</strong>, silakan mengambil <strong>gambar sekitar lokasi kegiatan</strong> dengan menggunakan <strong>Kamera Belakang</strong>.
-                </span>
-              </div>
+            <!-- Keterangan Ringkas Akhwat -->
+            <div id="akhwatCameraNotice" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong class="text-slate-800">Khusus Akhwat:</strong> Gunakan Kamera Belakang untuk memotret area sekitar kegiatan.
+              </span>
               <button
                 type="button"
                 onclick="switchToRearCameraForAkhwat()"
-                class="px-3 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#136F38] text-[#FEF08A] border border-[#FACC15]/60 text-[11px] font-bold transition shrink-0 cursor-pointer shadow-2xs"
+                class="px-2.5 py-1 rounded-lg bg-[#15803D] hover:bg-[#136F38] text-[#FEF08A] text-[11px] font-semibold transition shrink-0 cursor-pointer"
               >
-                Aktifkan Kamera Belakang
+                Kamera Belakang
               </button>
             </div>
 
@@ -669,22 +594,18 @@
 
           <canvas id="photoCanvas" class="hidden"></canvas>
 
-          <!-- SECTION B2: TANDA TANGAN DIGITAL PEGAWAI (WAJIB UNTUK BERKAS DAFTAR HADIR) -->
-          <div id="signatureSection" class="space-y-3 pt-2 border-t border-slate-100">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs sm:text-sm font-bold text-slate-700">
-                4. Tanda Tangan Pegawai (di HP) <span class="text-rose-500">*</span>
+          <!-- SECTION D: TANDA TANGAN DIGITAL PEGAWAI -->
+          <div id="signatureSection" class="space-y-2.5 pt-3 border-t border-slate-100">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800">
+                4. Tanda Tangan Pegawai <span class="text-rose-500">*</span>
               </label>
-              <span id="signatureStatusBadge" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span> Belum TTD
-              </span>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Goreskan tanda tangan langsung pada kotak di bawah ini.
+              </p>
             </div>
 
-            <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">
-              Goreskan tanda tangan Anda secara langsung di layar HP pada kotak di bawah ini. <strong>Foto kamera</strong> disimpan untuk verifikasi database, sedangkan <strong>Tanda Tangan</strong> ini akan ditampilkan langsung pada berkas cetak <strong>Daftar Hadir Kegiatan (AIS-FRM-SEK.01.01)</strong>.
-            </p>
-
-            <div id="signaturePadWrapper" class="relative bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand-500 focus-within:border-brand-600 transition overflow-hidden shadow-inner select-none">
+            <div id="signaturePadWrapper" class="relative bg-white rounded-xl border-2 border-dashed border-slate-300 hover:border-brand-500 focus-within:border-brand-600 transition overflow-hidden select-none">
               <canvas
                 id="signatureCanvas"
                 width="560"
@@ -698,61 +619,43 @@
                 type="button"
                 id="btnQuickResetSignature"
                 onclick="resetSignatureCanvas(true)"
-                title="Langsung kosongkan & ulangi tanda tangan dari awal"
-                class="hidden absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[11px] font-bold shadow-md transition cursor-pointer"
+                title="Ulangi tanda tangan"
+                class="hidden absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shadow-sm transition cursor-pointer"
               >
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>Reset Kanvas</span>
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                <span>Ulangi</span>
               </button>
-
-              <!-- Garis Bantu Tanda Tangan (Baseline) -->
-              <div class="pointer-events-none absolute inset-x-8 bottom-7 border-b border-dashed border-slate-200 flex justify-end">
-                <span class="text-[9px] text-slate-300 uppercase tracking-wider -mt-3.5 bg-white/80 px-1">Garis Tanda Tangan</span>
-              </div>
 
               <div
                 id="signaturePlaceholder"
                 class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 select-none p-4 text-center"
               >
-                <i data-lucide="pen-tool" class="w-6 h-6 mb-1.5 opacity-50"></i>
-                <span class="text-xs font-semibold">Tanda Tangan di Sini (Gunakan Jari / Layar Sentuh HP)</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">Wajib diisi sebelum mengirim presensi</span>
+                <i data-lucide="pen-tool" class="w-5 h-5 mb-1 opacity-50"></i>
+                <span class="text-xs font-medium">Tanda tangan di sini</span>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  id="btnResetSignatureCanvas"
-                  onclick="resetSignatureCanvas(true)"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                >
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                  <span>Reset Kanvas TTD</span>
-                </button>
-                <button
-                  type="button"
-                  id="btnUndoSignature"
-                  onclick="undoSignaturePad()"
-                  disabled
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-xs font-semibold transition border border-slate-300 cursor-pointer"
-                >
-                  <i data-lucide="undo-2" class="w-3.5 h-3.5 text-slate-500"></i>
-                  <span>Urungkan 1 Goresan</span>
-                </button>
-              </div>
-              <span class="text-[11px] text-slate-400 italic">1 klik untuk langsung mengulang TTD dari awal</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnResetSignatureCanvas"
+                onclick="resetSignatureCanvas(true)"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-semibold transition cursor-pointer"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Ulangi TTD</span>
+              </button>
+              <button
+                type="button"
+                id="btnUndoSignature"
+                onclick="undoSignaturePad()"
+                disabled
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-xs font-medium transition cursor-pointer"
+              >
+                <i data-lucide="undo-2" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Urungkan</span>
+              </button>
             </div>
-          </div>
-
-          <!-- SECTION C: DEVICE ID & LOCK STATUS -->
-          <div class="p-3.5 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="shield" class="w-4 h-4 text-brand-600 shrink-0"></i>
-              <span class="truncate">Device ID: <strong id="formDeviceId" class="font-mono text-slate-800">DEV-...</strong></span>
-            </div>
-            <span id="formKegiatanLockBadge" class="hidden"></span>
           </div>
 
           <!-- SUBMIT BUTTON -->
@@ -829,50 +732,56 @@
       <!-- DASHBOARD PANEL TERAUTENTIKASI -->
       <div id="adminDashboardPanel" class="hidden space-y-6">
 
-        <!-- Top Bar Admin: Nama Lengkap & Badge Role -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div class="flex items-center gap-3">
-            <div id="adminAvatarBox" class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-sm">
-              <i data-lucide="user-check" class="w-6 h-6 text-emerald-400" id="adminRoleIcon"></i>
+        <!-- Top Bar Admin: Nama Lengkap, Role & Kontrol -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="adminAvatarBox" class="w-10 h-10 rounded-xl bg-[#15803D] text-[#FEF08A] flex items-center justify-center font-bold shrink-0">
+              <i data-lucide="user-check" class="w-5 h-5" id="adminRoleIcon"></i>
             </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="adminNamaLengkap" class="text-base sm:text-lg font-bold text-slate-900">-</h2>
-                <!-- Role Badge -->
-                <span id="adminRoleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                  Role: -
-                </span>
-              </div>
-              <p class="text-xs text-slate-500">
-                Login sebagai: <strong id="adminUsername" class="text-slate-700">@user</strong> &bull; Sheet: <code class="text-brand-700 font-mono">Akun_Role</code>
+            <div class="min-w-0">
+              <h2 id="adminNamaLengkap" class="text-sm sm:text-base font-bold text-slate-900 truncate">-</h2>
+              <p class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+                <span id="adminRoleBadge" class="font-semibold text-[#136F38]">-</span>
+                <span class="text-slate-300">&middot;</span>
+                <span id="adminUsername" class="text-slate-500">@user</span>
               </p>
             </div>
           </div>
-          <button
-            onclick="handleAdminLogout()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition"
-          >
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            Keluar (Logout)
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="btnToggleSuperAdminTools"
+              onclick="toggleSuperAdminAdvancedDrawer()"
+              class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
+              title="Pengaturan Database & Reset Kunci Perangkat"
+            >
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+              <span>Pengaturan</span>
+            </button>
+            <button
+              type="button"
+              onclick="handleAdminLogout()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+            >
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Keluar</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Role Action Area: Tambah Kegiatan, Reset Kunci Device & Kelola Token Kegiatan -->
+        <!-- Role Action Area: Tambah Kegiatan & Kelola Acara/Token -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           
-          <!-- FORM TAMBAH KEGIATAN BARU (Super Admin & Panitia ONLY, Hidden for Pimpinan & Admin Kegiatan) -->
-          <div id="sectionTambahKegiatan" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <!-- FORM TAMBAH KEGIATAN BARU (Super Admin & Panitia ONLY) -->
+          <div id="sectionTambahKegiatan" class="md:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                <i data-lucide="calendar-plus" class="w-4 h-4 text-brand-600"></i>
+                <i data-lucide="calendar-plus" class="w-4 h-4 text-[#15803D]"></i>
                 <span>Tambah Kegiatan Baru</span>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                POST &rarr; Daftar_Kegiatan
-              </span>
             </div>
             <p class="text-xs text-slate-500">
-              Kegiatan dengan status <strong>Aktif</strong> akan otomatis muncul di dropdown pilihan pegawai.
+              Kegiatan berstatus <strong>Aktif</strong> akan otomatis tampil di halaman pilihan pegawai.
             </p>
 
             <form onsubmit="handleTambahKegiatan(event)" class="space-y-3">
@@ -968,76 +877,60 @@
                 class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-xs"
               >
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span id="btnSubmitKegiatanText">Simpan Kegiatan ke SheetDB</span>
+                <span id="btnSubmitKegiatanText">Simpan Kegiatan</span>
               </button>
             </form>
           </div>
 
-          <!-- KONTROL RESET KUNCI DEVICE (Super Admin ONLY, Hidden for Panitia & Pimpinan) -->
-          <div id="sectionResetDevice" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                <i data-lucide="smartphone" class="w-4 h-4 text-amber-600"></i>
-                <span>Reset Kunci Perangkat Ini</span>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                Super Admin Only
-              </span>
+          <!-- KONTROL RESET KUNCI DEVICE (Tersembunyi default dalam tombol Pengaturan Super Admin) -->
+          <div id="sectionResetDevice" class="hidden bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
+              <i data-lucide="smartphone" class="w-4 h-4 text-amber-600"></i>
+              <span>Reset Kunci Perangkat Ini</span>
             </div>
             <p class="text-xs text-slate-500">
-              Gunakan untuk testing pengisian presensi berulang kali dari HP/browser ini pada kegiatan aktif.
+              Untuk pengujian presensi berulang dari perangkat ini.
             </p>
 
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="text-slate-500">Device ID:</span>
-                <span id="adminCurrentDeviceId" class="font-mono font-bold text-slate-800">DEV-...</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-500">Kunci Acara Dipilih:</span>
-                <span id="adminCurrentLockKeyDisplay" class="font-mono font-bold text-brand-700 truncate max-w-[200px]">LOCK_...</span>
-              </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
               <div class="flex items-center justify-between">
                 <span class="text-slate-500">Status Kunci:</span>
                 <span id="adminCurrentLockStatus" class="font-semibold text-emerald-600">Belum Terkunci</span>
               </div>
+              <span id="adminCurrentDeviceId" class="hidden"></span>
+              <span id="adminCurrentLockKeyDisplay" class="hidden"></span>
             </div>
 
             <div class="flex flex-col gap-2 pt-1">
               <button
                 type="button"
                 onclick="resetCurrentDeviceLock()"
-                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-xs"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer"
               >
                 <i data-lucide="unlock" class="w-4 h-4"></i>
-                Reset Kunci Acara Ini
+                <span>Reset Kunci Acara Dipilih</span>
               </button>
               <button
                 type="button"
                 onclick="resetAllLocalLocks()"
-                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
               >
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                Bersihkan Semua Kunci (LOCK_*) di Browser
+                <span>Bersihkan Semua Kunci di Browser</span>
               </button>
             </div>
           </div>
 
-          <!-- PANEL KELOLA STATUS ACARA (AKTIF/SELESAI) & BUAT KODE TOKEN KEGIATAN (Admin SDM & Tim Panitia Kegiatan) -->
-          <div id="sectionTokenAdminKegiatan" class="hidden md:col-span-2 bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                  <i data-lucide="key-round" class="w-4 h-4"></i>
-                </div>
-                <div>
-                  <span class="block">Kelola Status Acara (Aktif / Selesai) &amp; Buat Kode Token Kegiatan</span>
-                  <span class="text-[11px] font-normal text-slate-500">Ubah status acara ke <strong>Aktif</strong> atau <strong>Selesai</strong>, serta buat <strong>Kode Token</strong> untuk mengecek rekap kehadiran acara terkait</span>
-                </div>
-              </div>
-              <span id="tokenPanelAuthorityBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                Panitia &amp; Admin SDM
-              </span>
+          <!-- PANEL KELOLA STATUS ACARA (AKTIF/SELESAI) & BUAT KODE TOKEN KEGIATAN -->
+          <div id="sectionTokenAdminKegiatan" class="hidden md:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="key-round" class="w-4 h-4 text-[#15803D]"></i>
+                <span>Kelola Status Acara &amp; Kode Token</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Aktifkan atau selesaikan acara, atur kode token, dan buka rekap kehadiran per acara.
+              </p>
             </div>
 
             <!-- Form Buat / Ubah Token Khusus & Kirim WhatsApp -->
@@ -1054,7 +947,7 @@
                 </select>
               </div>
               <div class="sm:col-span-3">
-                <label for="inputCustomTokenKegiatan" class="text-[11px] font-bold text-slate-700 block mb-1">Buat / Atur Kode Token Acara <span class="text-rose-500">*</span></label>
+                <label for="inputCustomTokenKegiatan" class="text-[11px] font-bold text-slate-700 block mb-1">Kode Token Acara <span class="text-rose-500">*</span></label>
                 <div class="flex gap-1.5">
                   <input
                     type="text"
@@ -1067,15 +960,15 @@
                   <button
                     type="button"
                     onclick="generateRandomTokenInput()"
-                    class="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition shrink-0"
-                    title="Buat Kode Token Baru Otomatis"
+                    class="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition shrink-0 cursor-pointer"
+                    title="Buat Kode Token Otomatis"
                   >
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </div>
               <div class="sm:col-span-3">
-                <label for="inputNoWaPetugas" class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp Panitia/Petugas (Opsional)</label>
+                <label for="inputNoWaPetugas" class="text-[11px] font-bold text-slate-700 block mb-1">No. WA Panitia (Opsional)</label>
                 <input
                   type="tel"
                   id="inputNoWaPetugas"
@@ -1088,10 +981,10 @@
                 <button
                   type="submit"
                   id="btnSaveTokenKegiatan"
-                  class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
                 >
                   <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                  <span id="btnSaveTokenKegiatanText">Simpan Token</span>
+                  <span id="btnSaveTokenKegiatanText">Simpan</span>
                 </button>
               </div>
             </form>
@@ -1099,26 +992,25 @@
             <!-- Daftar Kegiatan: Status (Aktifkan / Selesai) & Kode Token -->
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]">
+                <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
                   <tr>
-                    <th class="px-3 py-2.5">ID</th>
                     <th class="px-3 py-2.5">Nama Kegiatan</th>
-                    <th class="px-3 py-2.5">Status &amp; Kontrol Acara</th>
-                    <th class="px-3 py-2.5">Kode Token Acara</th>
-                    <th class="px-3 py-2.5 text-right">Aksi Token &amp; Cek Rekap</th>
+                    <th class="px-3 py-2.5">Status</th>
+                    <th class="px-3 py-2.5">Kode Token</th>
+                    <th class="px-3 py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="eventTokensTableBody" class="divide-y divide-slate-100">
                   <tr>
-                    <td colspan="5" class="px-3 py-4 text-center text-slate-400">Memuat daftar kegiatan &amp; token...</td>
+                    <td colspan="4" class="px-3 py-4 text-center text-slate-400">Memuat daftar kegiatan...</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- PANEL KONEKSI DATABASE GOOGLE SHEETS (Google Apps Script Unlimited / SheetDB) -->
-          <div id="sectionDatabaseConfig" class="hidden md:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <!-- PANEL KONEKSI DATABASE GOOGLE SHEETS (Tersembunyi default dalam tombol Pengaturan Super Admin) -->
+          <div id="sectionDatabaseConfig" class="hidden bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -1223,8 +1115,17 @@
                 </p>
               </div>
             </div>
-            <!-- Kontrol Cepat Aktifkan / Selesaikan Acara & Ganti Token bagi Panitia -->
+            <!-- Kontrol Cepat QR Presensi, Aktifkan / Selesaikan Acara & Ganti Token bagi Panitia -->
             <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="openLockedEventQrModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#15803D] hover:bg-[#136F38] text-white text-xs font-semibold transition cursor-pointer"
+                title="Tampilkan QR Code Presensi untuk dibagikan ke pegawai"
+              >
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span>QR Presensi</span>
+              </button>
               <button
                 type="button"
                 id="btnLockedEventToggleStatus"
@@ -1293,60 +1194,46 @@
         </div>
 
         <!-- WRAPPER UTAMA STATISTIK & TABEL REKAP KEHADIRAN -->
-        <div id="sectionRekapUtamaWrapper" class="space-y-6">
-        <!-- STATS CARDS (KATEGORI: Total Hadir, Izin/Sakit, Dinas Luar/Lainnya) -->
+        <div id="sectionRekapUtamaWrapper" class="space-y-5">
+        <!-- STATS CARDS (Clean Flat KPI Grid, Tabular Numerals) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs border-l-4 border-l-emerald-500">
-            <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Total Hadir
-            </span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="statCategoryHadir" class="text-2xl font-extrabold text-emerald-700">0</span>
-              <span class="text-xs text-slate-500">orang</span>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-medium">Total Hadir</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="statCategoryHadir" class="text-2xl font-extrabold text-emerald-700 tabular-nums">0</span>
+              <span class="text-xs text-slate-400">orang</span>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs border-l-4 border-l-amber-500">
-            <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Izin / Sakit
-            </span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="statCategoryIzinSakit" class="text-2xl font-extrabold text-amber-700">0</span>
-              <span class="text-xs text-slate-500">orang</span>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-medium">Izin / Sakit</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="statCategoryIzinSakit" class="text-2xl font-extrabold text-amber-700 tabular-nums">0</span>
+              <span class="text-xs text-slate-400">orang</span>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs border-l-4 border-l-blue-500">
-            <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span> Dinas Luar / Lainnya
-            </span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="statCategoryDinasLuar" class="text-2xl font-extrabold text-blue-700">0</span>
-              <span class="text-xs text-slate-500">orang</span>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-medium">Dinas Luar / Lainnya</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="statCategoryDinasLuar" class="text-2xl font-extrabold text-blue-700 tabular-nums">0</span>
+              <span class="text-xs text-slate-400">orang</span>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs border-l-4 border-l-slate-600">
-            <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-slate-600"></span> Total Rekap
-            </span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="statTotalHadir" class="text-2xl font-extrabold text-slate-900">0</span>
-              <span class="text-xs text-slate-500">orang</span>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-medium">Total Rekap</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="statTotalHadir" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</span>
+              <span class="text-xs text-slate-400">orang</span>
             </div>
           </div>
         </div>
 
         <!-- TABEL REKAP KEHADIRAN: SUDAH PRESENSI VS BELUM PRESENSI -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           
           <!-- Header and Controls -->
           <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900 text-base" id="rekapTitleText">Rekap Kehadiran Realtime</h3>
-                <span id="rekapActiveSheetBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
-                  Log_Presensi
-                </span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">Bandingkan kehadiran langsung dengan Master Pegawai & SheetDB</p>
+              <h3 class="font-bold text-slate-900 text-base" id="rekapTitleText">Rekap Kehadiran</h3>
             </div>
 
             <!-- Controls: Filter Kegiatan, Search, Refresh, Export CSV -->
@@ -1485,22 +1372,22 @@
           <div id="containerSudahPresensi" class="block">
             <div class="overflow-x-auto max-h-[500px]">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider sticky top-0 z-10 border-b border-slate-200">
+                <thead class="bg-slate-50 text-slate-500 font-semibold sticky top-0 z-10 border-b border-slate-200">
                   <tr>
                     <th class="px-4 py-3 text-center w-12">No</th>
                     <th class="px-4 py-3">Waktu</th>
                     <th class="px-4 py-3">Kegiatan</th>
                     <th class="px-4 py-3">Nama Pegawai</th>
                     <th class="px-4 py-3">Unit</th>
-                    <th class="px-4 py-3">Status & Keterangan</th>
-                    <th class="px-4 py-3 font-mono">Device ID</th>
-                    <th class="px-4 py-3 text-center">Foto &amp; TTD</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-center">Bukti</th>
+                    <th id="rekapThAksi" class="px-4 py-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="rekapTableBody" class="divide-y divide-slate-100 text-slate-700">
                   <tr>
                     <td colspan="8" class="px-4 py-8 text-center text-slate-400">
-                      Memuat data log presensi dari SheetDB...
+                      Memuat data presensi...
                     </td>
                   </tr>
                 </tbody>
@@ -1516,108 +1403,83 @@
 
           <!-- TAB 2 CONTENT: BELUM PRESENSI (CROSS-CHECK MASTER_PEGAWAI + NOTIFIKASI WA H-30 MENIT) -->
           <div id="containerBelumPresensi" class="hidden">
-            <!-- Panel Pengingat Otomatis WhatsApp H-30 Menit Sebelum Kegiatan Berakhir -->
-            <div id="waReminderH30Panel" class="p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-teal-50/60 to-slate-50 border-b border-emerald-200/80 space-y-3">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="flex items-start gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0 mt-0.5">
-                    <i data-lucide="bell-ring" class="w-5 h-5"></i>
-                  </div>
-                  <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h4 class="text-xs sm:text-sm font-bold text-slate-900">
-                        Notifikasi Otomatis WhatsApp (H-30 Menit Sebelum Kegiatan Berakhir)
-                      </h4>
-                      <span id="waReminderStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                        Aktif Memantau Waktu
-                      </span>
-                    </div>
-                    <p class="text-[11px] text-slate-600 mt-0.5">
-                      Sistem memantau daftar pegawai yang belum presensi dan memicu pengingat WhatsApp otomatis <strong>30 menit sebelum batas waktu kegiatan berakhir</strong>.
-                    </p>
-                  </div>
+            <!-- Panel Pengingat WhatsApp (Ringkas & Clean, Pengaturan Detail Terlipat) -->
+            <div id="waReminderH30Panel" class="px-4 py-3 sm:px-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-xs text-slate-700">
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-[#15803D] shrink-0"></i>
+                  <span class="font-semibold text-slate-800">Pengingat WhatsApp</span>
+                  <span class="text-slate-300">&middot;</span>
+                  <span id="waReminderStatusBadge" class="text-slate-500">Jadwal H-30: 09:30 WIB</span>
+                  <span id="labelJadwalNotifH30" class="hidden">09:30 WIB</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onclick="triggerAutoWaReminderNow(true)"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                    title="Kirim notifikasi WhatsApp sekarang ke pegawai yang belum presensi"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#136F38] text-white text-xs font-semibold transition cursor-pointer"
                   >
                     <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                    <span>Kirim Pengingat WA Sekarang</span>
+                    <span>Kirim Pengingat WA</span>
                   </button>
                   <button
                     type="button"
                     onclick="toggleWaGatewayConfigBox()"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200 transition cursor-pointer"
                   >
-                    <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <span>API Gateway WA</span>
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                    <span>Pengaturan</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Bar Pengaturan Jam Berakhir, Jadwal H-30 & Toggle Otomatis -->
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-200/60 text-xs">
-                <div class="flex flex-wrap items-center gap-3">
-                  <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-300 shadow-2xs">
-                    <label for="inputBatasAkhirReminder" class="text-[11px] font-semibold text-slate-600">Batas Waktu Berakhir:</label>
+              <!-- Collapsible Pengaturan Jadwal & Gateway WA -->
+              <div id="waGatewayConfigBox" class="hidden p-3.5 rounded-xl bg-white border border-slate-200 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
+                  <div class="flex items-center gap-2">
+                    <label for="inputBatasAkhirReminder" class="text-slate-600 font-medium">Batas Berakhir:</label>
                     <input
                       type="time"
                       id="inputBatasAkhirReminder"
                       value="10:00"
                       onchange="handleChangeBatasAkhirReminder(this.value)"
-                      class="font-mono font-bold text-slate-900 text-xs focus:outline-none"
+                      class="font-mono font-semibold text-slate-900 text-xs px-2 py-1 rounded-lg border border-slate-200 focus:outline-none"
                     />
-                    <span class="text-[10px] text-slate-400">WIB</span>
+                    <span class="text-[11px] text-slate-400">WIB</span>
                   </div>
-
-                  <div class="flex items-center gap-1.5 bg-amber-50 text-amber-900 px-3 py-1.5 rounded-xl border border-amber-200 font-semibold">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
-                    <span>Jadwal Notifikasi (H-30 Menit): <strong id="labelJadwalNotifH30" class="font-mono">09:30 WIB</strong></span>
-                  </div>
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      id="toggleAutoWaH30"
+                      checked
+                      onchange="handleToggleAutoWaH30(this.checked)"
+                      class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                    />
+                    <span class="text-xs font-medium text-slate-700">Aktifkan Pengingat Otomatis H-30</span>
+                  </label>
                 </div>
 
-                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    id="toggleAutoWaH30"
-                    checked
-                    onchange="handleToggleAutoWaH30(this.checked)"
-                    class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
-                  />
-                  <span class="text-xs font-bold text-slate-800">Aktifkan Pengingat Otomatis H-30 Menit</span>
-                </label>
-              </div>
-
-              <!-- Collapsible Konfigurasi WhatsApp Gateway API (Fonnte / Webhook) -->
-              <div id="waGatewayConfigBox" class="hidden p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5 text-xs">
-                <div class="flex items-center justify-between">
-                  <strong class="text-slate-800 flex items-center gap-1.5">
-                    <i data-lucide="webhook" class="w-4 h-4 text-emerald-600"></i>
-                    <span>Integrasi WhatsApp Gateway Otomatis (Fonnte / Webhook)</span>
-                  </strong>
-                  <span id="waGatewaySavedBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Mode Link WA Langsung (wa.me)</span>
-                </div>
-                <p class="text-[11px] text-slate-500">
-                  Opsional: Jika diisi dengan <strong>Token API Fonnte</strong> (<code>https://api.fonnte.com/send</code>), maka tepat <strong>30 menit sebelum kegiatan berakhir</strong> sistem akan mengirim pesan WhatsApp secara otomatis di latar belakang ke seluruh nomor WA pegawai yang belum presensi. Jika dikosongkan, sistem akan membuka tautan cepat <code>wa.me</code>.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="password"
-                    id="inputFonnteApiToken"
-                    placeholder="Masukkan Token API Fonnte (Opsional untuk kirim otomatis di background)..."
-                    class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                  <button
-                    type="button"
-                    onclick="saveWaGatewayConfig()"
-                    class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer shrink-0"
-                  >
-                    Simpan Token WA Gateway
-                  </button>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <strong class="text-slate-800">Token API Fonnte (Opsional)</strong>
+                    <span id="waGatewaySavedBadge" class="text-[11px] text-slate-500">Mode Link WA (wa.me)</span>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="password"
+                      id="inputFonnteApiToken"
+                      placeholder="Masukkan Token API Fonnte (opsional)..."
+                      class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <button
+                      type="button"
+                      onclick="saveWaGatewayConfig()"
+                      class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition cursor-pointer shrink-0"
+                    >
+                      Simpan
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1680,15 +1542,155 @@
           <div id="modalPhotoKeteranganRow" class="flex justify-between gap-2 hidden"><span class="text-slate-400">Keterangan:</span> <span id="modalPhotoKeterangan" class="italic text-slate-700 text-right">-</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-400">Kegiatan:</span> <span id="modalPhotoKegiatan" class="font-semibold text-brand-700 text-right">-</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-400">Waktu Hadir:</span> <span id="modalPhotoWaktu" class="font-mono">-</span></div>
-          <div class="flex justify-between gap-2"><span class="text-slate-400">Device ID:</span> <span id="modalPhotoDevice" class="font-mono text-emerald-700">-</span></div>
         </div>
-        <!-- Tanda Tangan Pegawai (Untuk Form Daftar Hadir) -->
+        <!-- Tanda Tangan Pegawai -->
         <div id="modalSignatureBox" class="w-full mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-          <div class="text-[11px] text-slate-600">
-            <strong class="block text-slate-800">Tanda Tangan Digital Pegawai</strong>
-            <span>Digunakan pada kolom TANDA TANGAN berkas AIS-FRM-SEK.01.01.</span>
+          <strong class="text-xs text-slate-700">Tanda Tangan</strong>
+          <img id="modalSignatureImage" src="" alt="TTD Pegawai" class="h-12 w-28 object-contain bg-white p-1 rounded border border-slate-200 shrink-0" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS PRESENSI PEGAWAI (ADMIN & PETUGAS/PANITIA) -->
+  <div id="deletePresensiModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="p-4 bg-rose-600 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
           </div>
-          <img id="modalSignatureImage" src="" alt="TTD Pegawai" class="h-12 w-28 object-contain bg-white p-1 rounded border border-slate-300 shrink-0" />
+          <div>
+            <h4 class="text-sm font-extrabold leading-tight">Hapus Data Presensi Pegawai?</h4>
+            <p class="text-[11px] text-rose-100">Gunakan jika pegawai salah mengisi presensi</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeletePresensiModal()" class="text-rose-100 hover:text-white p-1 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-slate-500 shrink-0">Nama Pegawai:</span>
+            <strong id="deleteModalNama" class="text-slate-900 text-right">-</strong>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-slate-500 shrink-0">Unit:</span>
+            <span id="deleteModalUnit" class="font-semibold text-emerald-700 text-right">-</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-slate-500 shrink-0">Kegiatan:</span>
+            <span id="deleteModalKegiatan" class="font-bold text-slate-800 text-right">-</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-slate-500 shrink-0">Status &amp; Waktu:</span>
+            <span id="deleteModalStatusWaktu" class="font-mono text-slate-700 text-right">-</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <p class="leading-relaxed">
+            Data ini akan dihapus dari <strong>Rekap Kehadiran &amp; Google Sheets</strong>. Pegawai akan kembali muncul di daftar <strong>Belum Presensi</strong> dan dapat mengisi presensi ulang setelah memuat ulang halaman.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="btnCancelDeletePresensi"
+            onclick="closeDeletePresensiModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            id="btnConfirmDeletePresensi"
+            onclick="confirmDeletePresensi()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span id="btnConfirmDeletePresensiText">Ya, Hapus Presensi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QR CODE PRESENSI KEGIATAN (Admin & Petugas) -->
+  <div id="eventQrModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeEventQrModal(event)">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803D] flex items-center justify-center shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 leading-tight">QR Code Presensi</h4>
+            <p class="text-[11px] text-slate-500">Scan untuk langsung masuk ke form presensi acara</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEventQrModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 space-y-4">
+        <div class="text-center space-y-1">
+          <h3 id="qrModalEventName" class="text-base font-bold text-slate-900 leading-snug">-</h3>
+          <p id="qrModalEventMeta" class="text-xs text-slate-500">-</p>
+        </div>
+
+        <!-- QR Canvas Preview -->
+        <div class="flex justify-center">
+          <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs inline-flex flex-col items-center">
+            <canvas id="qrModalCanvas" width="240" height="240" class="w-56 h-56 block rounded-lg"></canvas>
+          </div>
+        </div>
+
+        <!-- Direct Link Copy Row -->
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <input
+            type="text"
+            id="qrModalShareUrl"
+            readonly
+            class="flex-1 bg-transparent text-[11px] font-mono text-slate-600 focus:outline-none truncate px-1.5"
+          />
+          <button
+            type="button"
+            onclick="copyCurrentEventQrLink()"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition shrink-0 cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Salin Link</span>
+          </button>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="downloadCurrentEventQrPng()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#136F38] text-white text-xs font-bold transition cursor-pointer"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Unduh QR (PNG)</span>
+          </button>
+          <a
+            id="qrModalWaShareBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Bagikan WA</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1804,7 +1806,10 @@
       activeRekapTab: 'sudah', // 'sudah' | 'belum'
       rekapFilterUnitBelum: 'SEMUA',
       dbConnected: false,
+      logPresensiSyncedFromServer: false,
       dbErrorMsg: '',
+      pendingDeleteRecord: null,
+      _lastRenderedRekapList: [],
     };
 
     // Helper: Badge HTML for Attendance Status
@@ -1970,9 +1975,12 @@
       const hex = Math.abs(hash).toString(16).padStart(8, '0').toUpperCase();
       AppState.deviceId = `DEV-${hex}`;
 
-      document.getElementById('headerDeviceId').textContent = AppState.deviceId;
-      document.getElementById('formDeviceId').textContent = AppState.deviceId;
-      document.getElementById('adminCurrentDeviceId').textContent = AppState.deviceId;
+      const headerDevEl = document.getElementById('headerDeviceId');
+      const formDevEl = document.getElementById('formDeviceId');
+      const adminDevEl = document.getElementById('adminCurrentDeviceId');
+      if (headerDevEl) headerDevEl.textContent = AppState.deviceId;
+      if (formDevEl) formDevEl.textContent = AppState.deviceId;
+      if (adminDevEl) adminDevEl.textContent = AppState.deviceId;
     }
 
     // ==========================================
@@ -2177,6 +2185,72 @@
       }
     }
 
+    async function apiDeleteLogPresensi(rowObj) {
+      const baseUrl = getApiBaseUrl();
+      const criteria = {
+        waktu: String(rowObj.waktu || '').trim(),
+        kegiatan: String(rowObj.kegiatan || '').trim(),
+        idPegawai: String(rowObj.idPegawai || '').trim(),
+        nama: String(rowObj.nama || '').trim(),
+        deviceId: String(rowObj.deviceId || '').trim()
+      };
+
+      if (isGoogleAppsScriptUrl(baseUrl)) {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${baseUrl}${sep}sheet=Log_Presensi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete',
+            sheet: 'Log_Presensi',
+            criteria,
+            data: []
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || (data && data.error)) {
+          throw new Error((data && data.error) || `HTTP ${res.status}`);
+        }
+
+        // Jika Google Apps Script versi lama belum memiliki handler action==='delete'
+        // (tidak mengembalikan field `deleted`), gunakan fallback `upsert` dengan baris kosong
+        // berdasarkan timestamp unik `waktu` agar baris terhapus bersih dari hasil baca Google Sheets.
+        if (data && typeof data.deleted !== 'number' && criteria.waktu) {
+          const fallbackRes = await fetch(`${baseUrl}${sep}sheet=Log_Presensi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upsert',
+              sheet: 'Log_Presensi',
+              keyColumn: 'waktu',
+              keyValue: criteria.waktu,
+              data: [{}]
+            })
+          });
+          const fallbackData = await fallbackRes.json();
+          if (!fallbackRes.ok || (fallbackData && fallbackData.error)) {
+            throw new Error((fallbackData && fallbackData.error) || `HTTP ${fallbackRes.status}`);
+          }
+          return { status: 'ok', deleted: fallbackData.updated ? 1 : 0, mode: 'upsert-clear' };
+        }
+        return data;
+      } else {
+        // SheetDB DELETE by unique column
+        const deleteKeyCol = criteria.waktu ? 'waktu' : (criteria.idPegawai ? 'idPegawai' : 'nama');
+        const deleteKeyVal = criteria[deleteKeyCol];
+        if (!deleteKeyVal) return { status: 'ok', deleted: 0 };
+        const res = await fetch(`${baseUrl}/${encodeURIComponent(deleteKeyCol)}/${encodeURIComponent(deleteKeyVal)}?sheet=Log_Presensi`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`SheetDB delete error (${res.status}): ${errText}`);
+        }
+        return await res.json();
+      }
+    }
+
     async function fetchAllData() {
       const baseUrl = getApiBaseUrl();
       // Jika menggunakan Google Apps Script, coba ambil 4 tab sekaligus dalam 1 request (?action=getAll)
@@ -2190,6 +2264,7 @@
             AppState.accountsRole = Array.isArray(data.Akun_Role) ? data.Akun_Role : [];
             AppState.masterPegawai = Array.isArray(data.Master_Pegawai) ? data.Master_Pegawai : [];
             AppState.logPresensi = Array.isArray(data.Log_Presensi) ? data.Log_Presensi : [];
+            AppState.logPresensiSyncedFromServer = true;
 
             saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
             saveLocalCache('Akun_Role', AppState.accountsRole);
@@ -2310,6 +2385,7 @@
     async function fetchLogPresensi() {
       try {
         AppState.logPresensi = await apiFetchSheet('Log_Presensi');
+        AppState.logPresensiSyncedFromServer = true;
         saveLocalCache('Log_Presensi', AppState.logPresensi);
       } catch (err) {
         console.warn('Gagal fetch Log_Presensi, gunakan cache lokal:', err);
@@ -2333,6 +2409,26 @@
           matchedRecord = JSON.parse(localData);
         } catch (e) {
           matchedRecord = { nama: 'Pegawai', kegiatan: eventName, waktu: 'Tersimpan', deviceId: AppState.deviceId };
+        }
+
+        // Jika data Log_Presensi sudah tersinkronisasi dari server dan bukan fallback offline,
+        // cek apakah data presensi pegawai ini masih ada di server.
+        // Jika sudah dihapus oleh Admin/Petugas karena salah presensi, buka kunci perangkat otomatis!
+        if (AppState.logPresensiSyncedFromServer && matchedRecord && !matchedRecord.localOnlyFallback) {
+          const eventLower = eventName.trim().toLowerCase();
+          const localId = String(matchedRecord.idPegawai || '').trim().toLowerCase();
+          const localNama = String(matchedRecord.nama || '').trim().toLowerCase();
+          const stillExistsOnServer = AppState.logPresensi.some(log => {
+            if ((log.kegiatan || '').trim().toLowerCase() !== eventLower) return false;
+            const sameDevice = (log.deviceId || '').trim() === AppState.deviceId;
+            const sameId = localId && String(log.idPegawai || '').trim().toLowerCase() === localId;
+            const sameNama = localNama && String(log.nama || '').trim().toLowerCase() === localNama;
+            return sameDevice || sameId || sameNama;
+          });
+          if (!stillExistsOnServer) {
+            localStorage.removeItem(lockKey);
+            matchedRecord = null;
+          }
         }
       }
 
@@ -2359,19 +2455,16 @@
 
       if (countBadge) {
         countBadge.textContent = activeList.length > 0
-          ? `${activeList.length} Kegiatan Aktif`
-          : '0 Kegiatan Aktif';
+          ? `${activeList.length} kegiatan aktif`
+          : 'Belum ada kegiatan aktif';
       }
 
       if (!activeList.length) {
         container.innerHTML = `
-          <div class="p-6 sm:p-8 text-center rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 space-y-2">
-            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 text-slate-500 mx-auto flex items-center justify-center">
-              <i data-lucide="calendar-x" class="w-5 h-5"></i>
-            </div>
-            <h4 class="text-sm font-bold text-slate-700">Belum Ada Kegiatan Aktif Saat Ini</h4>
-            <p class="text-xs text-slate-500 max-w-sm mx-auto">
-              Silakan hubungi panitia kegiatan untuk mengaktifkan acara terlebih dahulu, lalu tekan tombol <strong>Muat Ulang</strong>.
+          <div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-1.5">
+            <h4 class="text-sm font-semibold text-slate-700">Belum Ada Kegiatan Aktif</h4>
+            <p class="text-xs text-slate-500">
+              Hubungi panitia untuk mengaktifkan kegiatan, lalu klik <strong>Muat Ulang</strong>.
             </p>
           </div>
         `;
@@ -2379,54 +2472,39 @@
         return;
       }
 
-      container.innerHTML = activeList.map((k, idx) => {
+      container.innerHTML = activeList.map(k => {
         const isLocked = Boolean(getDeviceLockRecordForEvent(k.namaKegiatan));
         const jam = k.jamMulai || '08:00';
         const tol = k.batasToleransi || calculateToleranceFromJamMulai(jam, 10);
         const safeNameAttr = escapeHtml(k.namaKegiatan || '').replace(/'/g, '&#39;');
 
         const cardStyle = isLocked
-          ? 'border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 hover:border-emerald-400'
-          : 'border-[#15803D]/30 bg-gradient-to-br from-white via-[#15803D]/[0.03] to-[#FEF9C3]/40 hover:border-[#15803D] hover:shadow-md';
-
-        const statusBadge = isLocked
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-2xs"><i data-lucide="check-circle-2" class="w-3 h-3"></i><span>Sudah Presensi</span></span>`
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#15803D] text-[#FEF08A] border border-[#FACC15]/70 shadow-2xs"><span class="w-1.5 h-1.5 rounded-full bg-[#FDE047] animate-pulse"></span><span>Aktif</span></span>`;
+          ? 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-400'
+          : 'border-slate-200 bg-white hover:border-[#15803D] hover:bg-[#15803D]/[0.02]';
 
         const ctaBtn = isLocked
-          ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-emerald-800 border border-emerald-300 text-xs font-bold shrink-0 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition"><span>Lihat Bukti</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>`
-          : `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#15803D] text-[#FEF08A] border border-[#FACC15]/70 text-xs font-bold shrink-0 shadow-2xs group-hover:bg-[#136F38] transition"><span>Pilih &amp; Presensi</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>`;
+          ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 shrink-0 whitespace-nowrap"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Sudah Presensi</span><i data-lucide="chevron-right" class="w-4 h-4 text-emerald-500"></i></span>`
+          : `<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#15803D] text-[#FEF08A] text-xs font-semibold shrink-0 whitespace-nowrap group-hover:bg-[#136F38] transition"><span>Pilih</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>`;
 
         return `
           <button
             type="button"
             onclick="selectKegiatanFromPicker('${safeNameAttr}')"
-            class="group w-full text-left p-4 sm:p-5 rounded-2xl border-2 ${cardStyle} transition-all duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            class="group w-full text-left p-4 rounded-xl border ${cardStyle} transition-all duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            <div class="space-y-2 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                ${statusBadge}
-                <span class="font-mono text-[10px] font-bold text-slate-500 bg-white/80 px-2 py-0.5 rounded border border-slate-200">${escapeHtml(k.idKegiatan || `KEG-${idx + 1}`)}</span>
-              </div>
-              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug group-hover:text-[#115E30] transition">
+            <div class="space-y-1 min-w-0">
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug group-hover:text-[#115E30] transition">
                 ${escapeHtml(k.namaKegiatan || '-')}
               </h4>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 font-medium">
-                <span class="inline-flex items-center gap-1">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
-                  <span>${escapeHtml(k.lokasi || 'Lokasi Terdaftar')}</span>
-                </span>
-                <span class="inline-flex items-center gap-1">
-                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#15803D] shrink-0"></i>
-                  <span>${escapeHtml(k.tanggal || '-')}</span>
-                </span>
-                <span class="inline-flex items-center gap-1 text-[#115E30] bg-[#FEF9C3] px-2 py-0.5 rounded border border-[#EAB308]/50 font-semibold">
-                  <i data-lucide="clock" class="w-3 h-3 text-[#CA8A04] shrink-0"></i>
-                  <span>Mulai ${escapeHtml(jam)} • Tol. ${escapeHtml(tol)} WIB</span>
-                </span>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                <span>${escapeHtml(k.lokasi || 'Lokasi Terdaftar')}</span>
+                <span class="text-slate-300">&middot;</span>
+                <span>${escapeHtml(k.tanggal || '-')}</span>
+                <span class="text-slate-300">&middot;</span>
+                <span class="font-medium text-slate-700 tabular-nums">Mulai ${escapeHtml(jam)} (Tol. ${escapeHtml(tol)} WIB)</span>
               </div>
             </div>
-            <div class="flex sm:flex-col items-center sm:items-end justify-end shrink-0">
+            <div class="flex items-center justify-end shrink-0">
               ${ctaBtn}
             </div>
           </button>
@@ -2597,6 +2675,14 @@
     function backToKegiatanPicker() {
       stopCamera();
       AppState.selectedKegiatan = null;
+      // Bersihkan query ?kegiatan=... dari URL agar reload tidak memaksa kembali ke acara sebelumnya
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('kegiatan') && url.searchParams.get('verify') !== '1') {
+          url.searchParams.delete('kegiatan');
+          window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+        }
+      } catch (e) {}
       updateActiveEventUI();
       renderKegiatanPickerCards();
       checkEventLockStatus();
@@ -3278,6 +3364,7 @@
       } catch (err) {
         console.error('Gagal mengirim presensi:', err);
         // Fallback simpan lokal agar presensi pegawai tidak hilang
+        rowData.localOnlyFallback = true;
         localStorage.setItem(lockKey, JSON.stringify(rowData));
         AppState.logPresensi.unshift(rowData);
         saveLocalCache('Log_Presensi', AppState.logPresensi);
@@ -3451,16 +3538,17 @@
       const roleBadge = document.getElementById('adminRoleBadge');
       const role = (acc.role || '').trim();
       const username = (acc.username || '').trim().toLowerCase();
-      roleBadge.textContent = role;
-
-      const roleColors = {
-        'Super Admin': 'bg-amber-100 text-amber-900 border-amber-300',
-        'Panitia': 'bg-blue-100 text-blue-900 border-blue-300',
-        'Petugas': 'bg-blue-100 text-blue-900 border-blue-300',
-        'Pimpinan': 'bg-purple-100 text-purple-900 border-purple-300',
-        'Admin Kegiatan': 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      };
-      roleBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${roleColors[role] || 'bg-slate-100 text-slate-800 border-slate-300'}`;
+      if (roleBadge) {
+        roleBadge.textContent = role;
+        const roleColors = {
+          'Super Admin': 'text-amber-700',
+          'Panitia': 'text-blue-700',
+          'Petugas': 'text-blue-700',
+          'Pimpinan': 'text-purple-700',
+          'Admin Kegiatan': 'text-[#136F38]',
+        };
+        roleBadge.className = `font-semibold ${roleColors[role] || 'text-slate-700'}`;
+      }
 
       document.getElementById('tabAdminLabel').textContent = `${role}`;
 
@@ -3474,6 +3562,7 @@
       const btnExport = document.getElementById('btnExportCSV');
       const adminFilterEl = document.getElementById('adminFilterKegiatanSelect');
       const btnExitPanitiaToken = document.getElementById('btnExitPanitiaTokenRekap');
+      const btnSuperAdminTools = document.getElementById('btnToggleSuperAdminTools');
 
       const roleLower = role.toLowerCase();
       const isAdminSdm = roleLower === 'super admin' || username === 'admin_sdm' || username === 'admin sdm';
@@ -3494,18 +3583,17 @@
         if (sectionTokenMgr) sectionTokenMgr.classList.add('hidden');
       }
 
-      // 2. Reset Kunci Device & Konfigurasi Database: Khusus Super Admin (admin_sdm)
+      // 2. Pengaturan Lanjutan (Reset Kunci Device & Konfigurasi Database):
+      //    Khusus Super Admin, tersembunyi default di balik tombol "Pengaturan" agar tampilan utama tetap clean
       const sectionDbConfig = document.getElementById('sectionDatabaseConfig');
       if (isAdminSdm) {
-        sectionReset.classList.remove('hidden');
-        if (sectionDbConfig) {
-          sectionDbConfig.classList.remove('hidden');
-          const urlInput = document.getElementById('inputCustomApiUrl');
-          if (urlInput) urlInput.value = getApiBaseUrl();
-          updateDatabaseStatusUI(AppState.dbConnected, AppState.dbErrorMsg);
-        }
+        if (btnSuperAdminTools) btnSuperAdminTools.classList.remove('hidden');
+        const urlInput = document.getElementById('inputCustomApiUrl');
+        if (urlInput) urlInput.value = getApiBaseUrl();
+        updateDatabaseStatusUI(AppState.dbConnected, AppState.dbErrorMsg);
       } else {
-        sectionReset.classList.add('hidden');
+        if (btnSuperAdminTools) btnSuperAdminTools.classList.add('hidden');
+        if (sectionReset) sectionReset.classList.add('hidden');
         if (sectionDbConfig) sectionDbConfig.classList.add('hidden');
       }
 
@@ -3572,6 +3660,25 @@
       }
 
       updateAdminStats();
+      lucide.createIcons();
+    }
+
+    function toggleSuperAdminAdvancedDrawer() {
+      const sectionReset = document.getElementById('sectionResetDevice');
+      const sectionDbConfig = document.getElementById('sectionDatabaseConfig');
+      const btn = document.getElementById('btnToggleSuperAdminTools');
+      if (!sectionReset || !sectionDbConfig) return;
+
+      const isOpening = sectionReset.classList.contains('hidden');
+      if (isOpening) {
+        sectionReset.classList.remove('hidden');
+        sectionDbConfig.classList.remove('hidden');
+        if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#136F38] bg-[#15803D]/10 border border-[#15803D]/30 transition cursor-pointer';
+      } else {
+        sectionReset.classList.add('hidden');
+        sectionDbConfig.classList.add('hidden');
+        if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition cursor-pointer';
+      }
       lucide.createIcons();
     }
 
@@ -3720,7 +3827,7 @@
       }
 
       if (AppState.daftarKegiatan.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Belum ada daftar kegiatan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Belum ada daftar kegiatan.</td></tr>`;
         return;
       }
 
@@ -3731,29 +3838,37 @@
         const token = getEventToken(k);
         const isAktif = (k.status || '').trim().toLowerCase() === 'aktif';
         const statusBadge = isAktif
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Aktif</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-300">${escapeHtml((k.status || '-').trim())}</span>`;
+          ? `<span class="text-xs font-semibold text-emerald-700">Aktif</span>`
+          : `<span class="text-xs font-medium text-slate-500">${escapeHtml((k.status || '-').trim())}</span>`;
 
         const toggleStatusBtn = isAktif
-          ? `<button type="button" onclick="handleUpdateStatusKegiatan('${escapeHtml(k.idKegiatan)}', 'Selesai')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-bold transition cursor-pointer" title="Ubah status kegiatan ini menjadi Selesai"><i data-lucide="check-square" class="w-3 h-3"></i><span>Ubah ke Selesai</span></button>`
-          : `<button type="button" onclick="handleUpdateStatusKegiatan('${escapeHtml(k.idKegiatan)}', 'Aktif')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition cursor-pointer" title="Aktifkan kegiatan ini agar muncul di form presensi pegawai"><i data-lucide="play" class="w-3 h-3"></i><span>Aktifkan</span></button>`;
+          ? `<button type="button" onclick="handleUpdateStatusKegiatan('${escapeHtml(k.idKegiatan)}', 'Selesai')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition cursor-pointer" title="Ubah status kegiatan ini menjadi Selesai"><span>Selesaikan</span></button>`
+          : `<button type="button" onclick="handleUpdateStatusKegiatan('${escapeHtml(k.idKegiatan)}', 'Aktif')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer" title="Aktifkan kegiatan ini agar muncul di form presensi pegawai"><span>Aktifkan</span></button>`;
 
         const waUrl = buildWhatsAppTokenUrl(k, token, phoneVal);
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="px-3 py-2.5 font-mono font-semibold text-slate-600">${escapeHtml(k.idKegiatan || '-')}</td>
-            <td class="px-3 py-2.5 font-bold text-slate-900">${escapeHtml(k.namaKegiatan || '-')}</td>
+            <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(k.namaKegiatan || '-')}</td>
             <td class="px-3 py-2.5">
-              <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-2">
                 ${statusBadge}
                 ${toggleStatusBtn}
               </div>
             </td>
             <td class="px-3 py-2.5">
-              <code class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 font-mono font-extrabold text-xs tracking-wider select-all">${escapeHtml(token)}</code>
+              <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono font-bold text-xs tracking-wide select-all">${escapeHtml(token)}</code>
             </td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              <button
+                type="button"
+                onclick="openEventQrModalById('${escapeHtml(k.idKegiatan)}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition cursor-pointer"
+                title="Tampilkan & Unduh QR Code Presensi untuk disebarkan ke pegawai"
+              >
+                <i data-lucide="qr-code" class="w-3 h-3"></i>
+                <span>QR</span>
+              </button>
               <button
                 type="button"
                 onclick="openRekapByEventToken('${escapeHtml(k.idKegiatan)}', '${escapeHtml(token)}')"
@@ -4052,6 +4167,33 @@
         "    if (!sheet) throw new Error('Tab ' + sheetName + ' tidak ditemukan.');",
         "    var lastCol = sheet.getLastColumn();",
         "    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) { return String(h || '').trim(); });",
+        "    if (action === 'delete' && payload.criteria) {",
+        "      var c = payload.criteria;",
+        "      var lastRowDel = sheet.getLastRow();",
+        "      var deletedCount = 0;",
+        "      if (lastRowDel > 1) {",
+        "        var allDelValues = sheet.getRange(2, 1, lastRowDel - 1, lastCol).getDisplayValues();",
+        "        var idxWaktu = headers.indexOf('waktu');",
+        "        var idxKegiatan = headers.indexOf('kegiatan');",
+        "        var idxId = headers.indexOf('idPegawai');",
+        "        var idxNama = headers.indexOf('nama');",
+        "        var idxDevice = headers.indexOf('deviceId');",
+        "        for (var rDel = allDelValues.length - 1; rDel >= 0; rDel--) {",
+        "          var rowArr = allDelValues[rDel];",
+        "          var matchKeg = !c.kegiatan || (idxKegiatan >= 0 && String(rowArr[idxKegiatan] || '').trim().toLowerCase() === String(c.kegiatan).trim().toLowerCase());",
+        "          var matchWaktu = !c.waktu || (idxWaktu >= 0 && String(rowArr[idxWaktu] || '').trim() === String(c.waktu).trim());",
+        "          var matchId = !c.idPegawai || (idxId >= 0 && String(rowArr[idxId] || '').trim().toLowerCase() === String(c.idPegawai).trim().toLowerCase());",
+        "          var matchNama = !c.nama || (idxNama >= 0 && String(rowArr[idxNama] || '').trim().toLowerCase() === String(c.nama).trim().toLowerCase());",
+        "          var matchDev = !c.deviceId || (idxDevice >= 0 && String(rowArr[idxDevice] || '').trim() === String(c.deviceId).trim());",
+        "          if (matchKeg && matchWaktu && (matchId || matchNama) && matchDev) {",
+        "            sheet.deleteRow(rDel + 2);",
+        "            deletedCount++;",
+        "            break;",
+        "          }",
+        "        }",
+        "      }",
+        "      return jsonResponse({ status: 'ok', deleted: deletedCount });",
+        "    }",
         "    if (action === 'upsert' && payload.keyColumn && payload.keyValue && dataList.length > 0) {",
         "      var keyColIdx = headers.indexOf(payload.keyColumn);",
         "      var item = dataList[0];",
@@ -4177,6 +4319,7 @@
         }
 
         showToast(`Kegiatan "${nama}" berhasil dibuat! Kode Token Acara: ${generatedToken}`, 'success');
+        openEventQrModal(newRow);
       } catch (err) {
         console.error('Gagal tambah kegiatan:', err);
         // Fallback local addition
@@ -4188,9 +4331,10 @@
           openRekapByEventToken(newRow.idKegiatan, generatedToken);
         }
         showToast(`Kegiatan "${nama}" disimpan! Kode Token Acara: ${generatedToken}`, 'warning');
+        openEventQrModal(newRow);
       } finally {
         submitBtn.disabled = false;
-        submitText.textContent = 'Simpan Kegiatan ke SheetDB';
+        submitText.textContent = 'Simpan Kegiatan';
         lucide.createIcons();
       }
     }
@@ -4397,10 +4541,129 @@
       renderBelumPresensiTable();
     }
 
+    function canCurrentUserDeletePresensi() {
+      const acc = AppState.currentAccount;
+      if (!acc) return false;
+      const roleLower = (acc.role || '').trim().toLowerCase();
+      if (roleLower === 'pimpinan') return false;
+      return true;
+    }
+
+    function openDeletePresensiModal(renderedIdx) {
+      if (!canCurrentUserDeletePresensi()) {
+        showToast('Akun Anda tidak memiliki izin untuk menghapus data presensi.', 'warning');
+        return;
+      }
+      const row = (AppState._lastRenderedRekapList || [])[renderedIdx];
+      if (!row) return;
+
+      AppState.pendingDeleteRecord = row;
+      const namaEl = document.getElementById('deleteModalNama');
+      const unitEl = document.getElementById('deleteModalUnit');
+      const kegEl = document.getElementById('deleteModalKegiatan');
+      const statusWaktuEl = document.getElementById('deleteModalStatusWaktu');
+
+      if (namaEl) namaEl.textContent = `${row.nama || '-'}${row.idPegawai ? ` (${row.idPegawai})` : ''}`;
+      if (unitEl) unitEl.textContent = row.unit || '-';
+      if (kegEl) kegEl.textContent = row.kegiatan || '-';
+      if (statusWaktuEl) statusWaktuEl.textContent = `${row.statusKehadiran || 'Hadir'} • ${row.waktu || '-'}`;
+
+      const modal = document.getElementById('deletePresensiModal');
+      if (modal) modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDeletePresensiModal() {
+      AppState.pendingDeleteRecord = null;
+      const modal = document.getElementById('deletePresensiModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function confirmDeletePresensi() {
+      if (!canCurrentUserDeletePresensi()) return;
+      const row = AppState.pendingDeleteRecord;
+      if (!row) return;
+
+      const btnConfirm = document.getElementById('btnConfirmDeletePresensi');
+      const btnConfirmText = document.getElementById('btnConfirmDeletePresensiText');
+      const btnCancel = document.getElementById('btnCancelDeletePresensi');
+
+      if (btnConfirm) btnConfirm.disabled = true;
+      if (btnCancel) btnCancel.disabled = true;
+      if (btnConfirmText) btnConfirmText.textContent = 'Menghapus...';
+
+      let remoteSynced = true;
+      try {
+        await apiDeleteLogPresensi(row);
+      } catch (err) {
+        console.warn('Gagal menghapus di server, menghapus dari tampilan lokal:', err);
+        remoteSynced = false;
+      }
+
+      // Hapus tepat 1 record yang sesuai dari AppState.logPresensi
+      const targetIdx = AppState.logPresensi.findIndex(item => {
+        const sameKeg = String(item.kegiatan || '').trim().toLowerCase() === String(row.kegiatan || '').trim().toLowerCase();
+        const sameWaktu = String(item.waktu || '').trim() === String(row.waktu || '').trim();
+        const sameNama = String(item.nama || '').trim().toLowerCase() === String(row.nama || '').trim().toLowerCase();
+        const sameId = String(item.idPegawai || '').trim().toLowerCase() === String(row.idPegawai || '').trim().toLowerCase();
+        return sameKeg && sameWaktu && (sameId || sameNama);
+      });
+
+      if (targetIdx >= 0) {
+        AppState.logPresensi.splice(targetIdx, 1);
+      }
+      saveLocalCache('Log_Presensi', AppState.logPresensi);
+
+      // Jika record yang dihapus milik perangkat ini, hapus kunci LOCK_ lokal agar langsung bisa presensi ulang
+      if (row.kegiatan) {
+        const lockKey = `LOCK_${row.kegiatan}`;
+        const localLockRaw = localStorage.getItem(lockKey);
+        if (localLockRaw) {
+          try {
+            const parsedLock = JSON.parse(localLockRaw);
+            const sameLocalUser =
+              String(row.deviceId || '').trim() === AppState.deviceId ||
+              (parsedLock.nama && String(parsedLock.nama).trim().toLowerCase() === String(row.nama || '').trim().toLowerCase()) ||
+              (parsedLock.idPegawai && String(parsedLock.idPegawai).trim().toLowerCase() === String(row.idPegawai || '').trim().toLowerCase());
+            if (sameLocalUser) {
+              localStorage.removeItem(lockKey);
+            }
+          } catch (e) {
+            if (String(row.deviceId || '').trim() === AppState.deviceId) {
+              localStorage.removeItem(lockKey);
+            }
+          }
+        }
+      }
+
+      if (btnConfirm) btnConfirm.disabled = false;
+      if (btnCancel) btnCancel.disabled = false;
+      if (btnConfirmText) btnConfirmText.textContent = 'Ya, Hapus Presensi';
+
+      closeDeletePresensiModal();
+      updateAdminStats();
+      renderRekapTable();
+      renderBelumPresensiTable();
+      checkEventLockStatus();
+
+      if (remoteSynced) {
+        showToast(`Presensi "${row.nama}" pada "${row.kegiatan}" berhasil dihapus. Pegawai dapat mengisi presensi ulang.`, 'success');
+      } else {
+        showToast(`Presensi "${row.nama}" dihapus di aplikasi (cek koneksi Google Sheets untuk sinkronisasi).`, 'warning');
+      }
+    }
+
     function renderRekapTable() {
       const tbody = document.getElementById('rekapTableBody');
       const emptyState = document.getElementById('tableEmptyState');
+      const thAksi = document.getElementById('rekapThAksi');
       if (!tbody) return;
+
+      const canDelete = canCurrentUserDeletePresensi();
+      if (thAksi) {
+        if (canDelete) thAksi.classList.remove('hidden');
+        else thAksi.classList.add('hidden');
+      }
 
       let list = AppState.logPresensi;
 
@@ -4422,6 +4685,8 @@
         });
       }
 
+      AppState._lastRenderedRekapList = list;
+
       if (list.length === 0) {
         tbody.innerHTML = '';
         emptyState.classList.remove('hidden');
@@ -4437,6 +4702,20 @@
         const statusVal = row.statusKehadiran || 'Hadir';
         const ketVal = (row.keterangan && row.keterangan !== '-') ? row.keterangan : '';
         const jabatanVal = lookupEmployeeJabatan(row);
+
+        const deleteCellHtml = canDelete ? `
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <button
+                type="button"
+                onclick="openDeletePresensiModal(${idx})"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-bold transition shadow-2xs cursor-pointer"
+                title="Hapus presensi jika pegawai salah mengisi presensi"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Hapus</span>
+              </button>
+            </td>
+        ` : '';
 
         return `
           <tr class="hover:bg-slate-50 transition group">
@@ -4458,7 +4737,6 @@
                 ${ketVal ? `<div class="text-[11px] text-slate-600 italic max-w-[200px] truncate" title="${escapeHtml(ketVal)}">${escapeHtml(ketVal)}</div>` : ''}
               </div>
             </td>
-            <td class="px-4 py-3 font-mono text-[11px] text-slate-500">${escapeHtml(row.deviceId || '-')}</td>
             <td class="px-4 py-3 text-center">
               ${(hasFoto || hasSig) ? `
                 <div class="inline-flex items-center gap-1.5">
@@ -4495,6 +4773,7 @@
                 <span class="text-[10px] text-slate-400 italic bg-slate-100 px-2 py-1 rounded">Tanpa Foto</span>
               `}
             </td>
+            ${deleteCellHtml}
           </tr>
         `;
       }).join('');
@@ -5044,7 +5323,8 @@
       document.getElementById('modalPhotoNama').textContent = nama;
       document.getElementById('modalPhotoKegiatan').textContent = kegiatan;
       document.getElementById('modalPhotoWaktu').textContent = waktu;
-      document.getElementById('modalPhotoDevice').textContent = deviceId;
+      const modalDevEl = document.getElementById('modalPhotoDevice');
+      if (modalDevEl) modalDevEl.textContent = deviceId;
 
       const resolvedJabatan = jabatan || lookupEmployeeJabatan({ nama, idPegawai });
       const jabEl = document.getElementById('modalPhotoJabatan');
@@ -5635,21 +5915,21 @@
 
       if (!statusBadge) return;
       if (!isAutoWaH30Enabled()) {
-        statusBadge.textContent = 'Nonaktif';
-        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300';
+        statusBadge.textContent = 'Otomatis nonaktif';
+        statusBadge.className = 'text-slate-400';
         return;
       }
 
       const unrecCount = Array.isArray(unrecordedList) ? unrecordedList.length : 0;
       if (unrecCount === 0) {
-        statusBadge.textContent = 'Semua Sudah Presensi';
-        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        statusBadge.textContent = 'Semua sudah presensi';
+        statusBadge.className = 'text-emerald-700 font-medium';
       } else if (win.isWithinWindow) {
-        statusBadge.textContent = `🔔 JENDELA H-30 AKTIF (${win.remainingMinutes} Menit Sebelum Berakhir • ${unrecCount} Belum Absen)`;
-        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-pulse';
+        statusBadge.textContent = `H-30 aktif (${win.remainingMinutes} menit lagi · ${unrecCount} belum presensi)`;
+        statusBadge.className = 'text-rose-600 font-semibold';
       } else {
-        statusBadge.textContent = `Aktif • Jadwal H-30: ${win.reminderTimeHHmm} WIB (${unrecCount} Belum Absen)`;
-        statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        statusBadge.textContent = `Jadwal H-30: ${win.reminderTimeHHmm} WIB · ${unrecCount} belum presensi`;
+        statusBadge.className = 'text-slate-500';
       }
     }
 
@@ -5844,6 +6124,282 @@
       }
     }
 
+    // ==========================================
+    // 16B. QR CODE PRESENSI & DEEP-LINK KEGIATAN
+    // ==========================================
+    let currentQrModalKegiatan = null;
+
+    function buildKegiatanShareUrl(kegiatanObj) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      if (!kegiatanObj) return base;
+      const key = (kegiatanObj.idKegiatan || kegiatanObj.namaKegiatan || '').trim();
+      return key ? `${base}?kegiatan=${encodeURIComponent(key)}` : base;
+    }
+
+    function drawQrToCanvas(canvas, text, sizePx = 240, quietZoneModules = 2) {
+      if (!canvas || typeof qrcode === 'undefined') return;
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const count = qr.getModuleCount();
+      const totalModules = count + quietZoneModules * 2;
+      const scale = Math.max(2, Math.floor(sizePx / totalModules));
+      const actualSize = totalModules * scale;
+
+      canvas.width = actualSize;
+      canvas.height = actualSize;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, actualSize, actualSize);
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              (c + quietZoneModules) * scale,
+              (r + quietZoneModules) * scale,
+              scale,
+              scale
+            );
+          }
+        }
+      }
+    }
+
+    function openEventQrModal(kegiatanObj) {
+      if (!kegiatanObj) return;
+      currentQrModalKegiatan = kegiatanObj;
+
+      const modal = document.getElementById('eventQrModal');
+      const nameEl = document.getElementById('qrModalEventName');
+      const metaEl = document.getElementById('qrModalEventMeta');
+      const urlInput = document.getElementById('qrModalShareUrl');
+      const waBtn = document.getElementById('qrModalWaShareBtn');
+      const canvas = document.getElementById('qrModalCanvas');
+      if (!modal) return;
+
+      const shareUrl = buildKegiatanShareUrl(kegiatanObj);
+      const jam = kegiatanObj.jamMulai || '08:00';
+      const metaParts = [
+        kegiatanObj.lokasi || '',
+        kegiatanObj.tanggal || '',
+        `Mulai ${jam} WIB`
+      ].filter(Boolean);
+
+      if (nameEl) nameEl.textContent = kegiatanObj.namaKegiatan || '-';
+      if (metaEl) metaEl.textContent = metaParts.join(' · ');
+      if (urlInput) urlInput.value = shareUrl;
+
+      if (canvas) {
+        drawQrToCanvas(canvas, shareUrl, 280, 2);
+      }
+
+      if (waBtn) {
+        const waText = [
+          `*PRESENSI KEGIATAN AL-ANDALUS*`,
+          `Kegiatan: *${kegiatanObj.namaKegiatan || '-'}*`,
+          kegiatanObj.tanggal ? `Tanggal: ${kegiatanObj.tanggal}` : null,
+          kegiatanObj.lokasi ? `Lokasi: ${kegiatanObj.lokasi}` : null,
+          `Jam Mulai: ${jam} WIB`,
+          ``,
+          `Silakan buka link berikut untuk langsung mengisi presensi:`,
+          shareUrl
+        ].filter(Boolean).join('\n');
+        waBtn.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openEventQrModalById(idKegiatan) {
+      const found = (AppState.daftarKegiatan || []).find(
+        k => String(k.idKegiatan || '').trim() === String(idKegiatan || '').trim()
+      );
+      if (!found) {
+        showToast('Data kegiatan tidak ditemukan.', 'error');
+        return;
+      }
+      openEventQrModal(found);
+    }
+
+    function openLockedEventQrModal() {
+      const targetName = (AppState.rekapFilterKegiatan || (AppState.currentAccount && AppState.currentAccount.kegiatanTarget) || '').trim().toLowerCase();
+      const found = (AppState.daftarKegiatan || []).find(
+        k => (k.namaKegiatan || '').trim().toLowerCase() === targetName
+      );
+      if (!found) {
+        showToast('Pilih kegiatan terlebih dahulu.', 'warning');
+        return;
+      }
+      openEventQrModal(found);
+    }
+
+    function closeEventQrModal(event) {
+      if (event && event.target && event.target.id !== 'eventQrModal') return;
+      const modal = document.getElementById('eventQrModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function copyCurrentEventQrLink() {
+      const urlInput = document.getElementById('qrModalShareUrl');
+      const link = urlInput ? urlInput.value : '';
+      if (!link) return;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Link presensi kegiatan disalin!', 'success');
+      } catch (e) {
+        if (urlInput) {
+          urlInput.select();
+          document.execCommand('copy');
+        }
+        showToast('Link presensi kegiatan disalin!', 'success');
+      }
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 3);
+    }
+
+    function downloadCurrentEventQrPng() {
+      if (!currentQrModalKegiatan || typeof qrcode === 'undefined') return;
+      const k = currentQrModalKegiatan;
+      const shareUrl = buildKegiatanShareUrl(k);
+
+      // Buat poster QR resolusi tinggi siap cetak / bagikan ke grup WA
+      const W = 900;
+      const H = 1140;
+      const poster = document.createElement('canvas');
+      poster.width = W;
+      poster.height = H;
+      const ctx = poster.getContext('2d');
+      if (!ctx) return;
+
+      // Background putih bersih
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Garis aksen hijau Al-Andalus di bagian atas
+      ctx.fillStyle = '#15803D';
+      ctx.fillRect(0, 0, W, 18);
+
+      // Header judul lembaga
+      ctx.fillStyle = '#15803D';
+      ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PRESENSI KEGIATAN AL-ANDALUS', W / 2, 92);
+
+      // Nama Kegiatan (auto wrap hingga 3 baris)
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+      const titleLines = wrapCanvasText(ctx, k.namaKegiatan || 'Kegiatan', W - 120);
+      let y = 152;
+      titleLines.forEach(line => {
+        ctx.fillText(line, W / 2, y);
+        y += 48;
+      });
+
+      // Metadata tanggal, lokasi, jam mulai
+      const jam = k.jamMulai || '08:00';
+      const metaStr = [k.lokasi || '', k.tanggal || '', `Mulai ${jam} WIB`].filter(Boolean).join('  •  ');
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(metaStr, W / 2, y + 12);
+
+      // Render QR Code besar & tajam di tengah
+      const qrSize = 560;
+      const qrCanvas = document.createElement('canvas');
+      drawQrToCanvas(qrCanvas, shareUrl, qrSize, 2);
+
+      const boxPad = 28;
+      const boxW = qrCanvas.width + boxPad * 2;
+      const boxX = Math.round((W - boxW) / 2);
+      const boxY = Math.max(y + 52, 290);
+
+      // Kotak border halus untuk QR
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(boxX, boxY, boxW, boxW, 28);
+      } else {
+        ctx.rect(boxX, boxY, boxW, boxW);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.drawImage(qrCanvas, boxX + boxPad, boxY + boxPad);
+
+      // Instruksi bawah
+      const footerY = boxY + boxW + 64;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Scan QR Code untuk Langsung Presensi', W / 2, footerY);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Arahkan kamera HP Anda ke kode di atas', W / 2, footerY + 38);
+
+      // Unduh file PNG
+      const safeName = String(k.namaKegiatan || 'Kegiatan')
+        .replace(/[^a-zA-Z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_')
+        .slice(0, 48);
+      const link = document.createElement('a');
+      link.download = `QR_Presensi_${safeName || 'Acara'}.png`;
+      link.href = poster.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('Poster QR Code Presensi berhasil diunduh!', 'success');
+    }
+
+    function checkUrlKegiatanDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('verify') === '1') return;
+      const kegParam = String(params.get('kegiatan') || '').trim();
+      if (!kegParam) return;
+
+      const targetLower = kegParam.toLowerCase();
+      const found = (AppState.daftarKegiatan || []).find(k =>
+        String(k.idKegiatan || '').trim().toLowerCase() === targetLower ||
+        String(k.namaKegiatan || '').trim().toLowerCase() === targetLower
+      );
+
+      switchRoleView('pegawai');
+
+      if (!found) {
+        showToast('Kegiatan dari QR Code tidak ditemukan. Silakan pilih kegiatan di daftar.', 'warning');
+        return;
+      }
+
+      if ((found.status || '').trim().toLowerCase() !== 'aktif') {
+        showToast(`Kegiatan "${found.namaKegiatan}" sudah selesai atau belum aktif.`, 'warning');
+        return;
+      }
+
+      selectKegiatanFromPicker(found.namaKegiatan);
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       initDeviceId();
       preloadLogoBase64();
@@ -5870,6 +6426,7 @@
       lucide.createIcons();
 
       await fetchAllData();
+      checkUrlKegiatanDeepLink();
       checkUrlPhotoVerification();
       initAutoWaReminderScheduler();
     });
