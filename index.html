@@ -47,13 +47,18 @@
     }
   </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Preconnect ke server API & CDN agar koneksi lebih cepat -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
 
-  <!-- QR Code Generator, HTML2PDF & SignaturePad for Form Daftar Hadir AIS-FRM-SEK.01.01 -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>
+  <!-- Lucide Icons CDN (deferred agar tidak memblokir render awal) -->
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QR Code Generator, HTML2PDF & SignaturePad (deferred agar halaman langsung tampil cepat) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -303,8 +308,13 @@
 
         <!-- Daftar Kartu Kegiatan Aktif -->
         <div id="kegiatanCardsContainer" class="space-y-2.5">
-          <div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
-            Memuat daftar kegiatan aktif...
+          <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 animate-pulse space-y-2">
+            <div class="h-4 w-2/3 bg-slate-200 rounded"></div>
+            <div class="h-3 w-1/2 bg-slate-200/70 rounded"></div>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 animate-pulse space-y-2">
+            <div class="h-4 w-1/2 bg-slate-200 rounded"></div>
+            <div class="h-3 w-2/5 bg-slate-200/70 rounded"></div>
           </div>
         </div>
       </div>
@@ -501,17 +511,28 @@
                 class="w-full h-full object-cover mirror-camera transition-opacity duration-300"
               ></video>
 
-              <!-- Tombol Melayang Putar Kamera (Depan / Belakang) -->
-              <button
-                type="button"
+              <!-- Switcher Cepat Kamera Depan / Belakang -->
+              <div
                 id="btnFlipCameraFloating"
-                onclick="toggleCameraFacing()"
-                class="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 active:scale-95 text-white text-xs font-semibold backdrop-blur-md transition flex items-center gap-1.5 shadow-md border border-white/20 cursor-pointer"
-                title="Ganti Kamera Belakang / Depan"
+                class="absolute top-3 right-3 z-20 inline-flex items-center p-0.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/20 shadow-md"
               >
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span id="flipCameraBtnText">Kamera Belakang</span>
-              </button>
+                <button
+                  type="button"
+                  id="btnCamModeFront"
+                  onclick="setCameraFacing('user')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-white text-slate-900"
+                >
+                  Depan
+                </button>
+                <button
+                  type="button"
+                  id="btnCamModeRear"
+                  onclick="setCameraFacing('environment')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-white/85 hover:text-white"
+                >
+                  Belakang
+                </button>
+              </div>
 
               <img
                 id="capturedPhotoPreview"
@@ -523,31 +544,28 @@
               <div id="shutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150 z-20"></div>
 
               <div id="cameraErrorBox" class="hidden absolute inset-0 bg-slate-900 text-white p-6 flex flex-col items-center justify-center text-center z-30">
-                <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
-                  <i data-lucide="camera-off" class="w-6 h-6"></i>
+                <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+                  <i data-lucide="camera" class="w-6 h-6"></i>
                 </div>
-                <h4 class="font-bold text-sm">Akses Kamera Belum Diizinkan</h4>
+                <h4 class="font-bold text-sm">Izinkan Akses Kamera</h4>
                 <p id="cameraErrorMessage" class="text-xs text-slate-300 max-w-xs mt-1 mb-4">
-                  Izinkan akses kamera di browser Anda atau gunakan tombol unggah foto di bawah ini.
+                  Ketuk tombol di bawah untuk mengizinkan kamera depan &amp; belakang, atau ambil foto langsung dari kamera HP.
                 </p>
                 <div class="flex flex-wrap gap-2 justify-center">
                   <button
                     type="button"
                     onclick="startCamera()"
-                    class="px-3.5 py-1.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5"
+                    class="px-3.5 py-2 bg-[#15803D] hover:bg-[#136F38] text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer"
                   >
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Coba Kamera Lagi
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Izinkan Kamera
                   </button>
-                  <button
-                    type="button"
-                    onclick="toggleCameraFacing()"
-                    class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition flex items-center gap-1.5"
-                  >
-                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Ganti Kamera (Belakang/Depan)
-                  </button>
-                  <label class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg cursor-pointer transition flex items-center gap-1.5">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Unggah Foto
+                  <label class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold rounded-lg cursor-pointer transition flex items-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Kamera Depan
                     <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleFallbackFileUpload(event)" />
+                  </label>
+                  <label class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold rounded-lg cursor-pointer transition flex items-center gap-1.5">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Kamera Belakang
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFallbackFileUpload(event)" />
                   </label>
                 </div>
               </div>
@@ -1807,6 +1825,7 @@
       rekapFilterUnitBelum: 'SEMUA',
       dbConnected: false,
       logPresensiSyncedFromServer: false,
+      isLoadingKegiatan: true,
       dbErrorMsg: '',
       pendingDeleteRecord: null,
       _lastRenderedRekapList: [],
@@ -2050,7 +2069,25 @@
     // ==========================================
     function saveLocalCache(key, data) {
       try {
-        localStorage.setItem('presensi_cache_' + key, JSON.stringify(data));
+        let payload = data;
+        // Strip base64 gambar berat dari cache Log_Presensi agar localStorage tetap super cepat (<50KB) & tidak penuh
+        if (key === 'Log_Presensi' && Array.isArray(data)) {
+          payload = data.map(row => {
+            if (!row || typeof row !== 'object') return row;
+            const copy = { ...row };
+            if (typeof copy.fotoSelfie === 'string' && copy.fotoSelfie.startsWith('data:')) {
+              copy.fotoSelfie = '';
+            }
+            if (typeof copy.tandaTangan === 'string' && copy.tandaTangan.startsWith('data:')) {
+              copy.tandaTangan = '';
+            }
+            if (typeof copy.foto === 'string' && copy.foto.startsWith('data:')) {
+              copy.foto = '';
+            }
+            return copy;
+          });
+        }
+        localStorage.setItem('presensi_cache_' + key, JSON.stringify(payload));
       } catch (e) {
         // Ignore storage quota warning
       }
@@ -2067,6 +2104,37 @@
         // Ignore parse error
       }
       return defaultFallback;
+    }
+
+    // Hydrate instan (0ms) dari cache lokal agar daftar kegiatan & pegawai langsung siap tanpa menunggu loading server
+    function hydrateFromLocalCache() {
+      const cachedKegiatan = loadLocalCache('Daftar_Kegiatan', []);
+      const cachedPegawai = loadLocalCache('Master_Pegawai', []);
+      const cachedAccounts = loadLocalCache('Akun_Role', []);
+      const cachedLogs = loadLocalCache('Log_Presensi', []);
+
+      if (cachedKegiatan.length > 0) {
+        AppState.daftarKegiatan = cachedKegiatan;
+        AppState.isLoadingKegiatan = false;
+      }
+      if (cachedPegawai.length > 0) {
+        AppState.masterPegawai = cachedPegawai;
+        const statTotalMasterEl = document.getElementById('statTotalMaster');
+        if (statTotalMasterEl) statTotalMasterEl.textContent = cachedPegawai.length;
+      }
+      if (cachedAccounts.length > 0) {
+        AppState.accountsRole = cachedAccounts;
+        renderAccountsReference();
+      }
+      if (cachedLogs.length > 0) {
+        AppState.logPresensi = cachedLogs;
+      }
+
+      if (cachedKegiatan.length > 0) {
+        populateKegiatanDropdowns();
+        checkEventLockStatus();
+        updateAdminStats();
+      }
     }
 
     function updateDatabaseStatusUI(ok, errMsg = '') {
@@ -2102,19 +2170,25 @@
       }
     }
 
-    async function apiFetchSheet(sheetName) {
+    async function apiFetchSheet(sheetName, timeoutMs = 15000) {
       const baseUrl = getApiBaseUrl();
       const sep = baseUrl.includes('?') ? '&' : '?';
       const url = `${baseUrl}${sep}sheet=${encodeURIComponent(sheetName)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok || (data && data.error)) {
-        const errMsg = (data && data.error) ? data.error : `HTTP ${res.status}`;
-        updateDatabaseStatusUI(false, errMsg);
-        throw new Error(errMsg);
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+        const data = await res.json();
+        if (!res.ok || (data && data.error)) {
+          const errMsg = (data && data.error) ? data.error : `HTTP ${res.status}`;
+          updateDatabaseStatusUI(false, errMsg);
+          throw new Error(errMsg);
+        }
+        updateDatabaseStatusUI(true);
+        return Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      updateDatabaseStatusUI(true);
-      return Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
     }
 
     async function apiPostSheet(sheetName, rowObj) {
@@ -2252,45 +2326,31 @@
     }
 
     async function fetchAllData() {
-      const baseUrl = getApiBaseUrl();
-      // Jika menggunakan Google Apps Script, coba ambil 4 tab sekaligus dalam 1 request (?action=getAll)
-      if (isGoogleAppsScriptUrl(baseUrl)) {
-        try {
-          const sep = baseUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${baseUrl}${sep}action=getAll`);
-          const data = await res.json();
-          if (res.ok && data && data.status === 'ok') {
-            AppState.daftarKegiatan = Array.isArray(data.Daftar_Kegiatan) ? data.Daftar_Kegiatan : [];
-            AppState.accountsRole = Array.isArray(data.Akun_Role) ? data.Akun_Role : [];
-            AppState.masterPegawai = Array.isArray(data.Master_Pegawai) ? data.Master_Pegawai : [];
-            AppState.logPresensi = Array.isArray(data.Log_Presensi) ? data.Log_Presensi : [];
-            AppState.logPresensiSyncedFromServer = true;
-
-            saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
-            saveLocalCache('Akun_Role', AppState.accountsRole);
-            saveLocalCache('Master_Pegawai', AppState.masterPegawai);
-            saveLocalCache('Log_Presensi', AppState.logPresensi);
-
-            updateDatabaseStatusUI(true);
-            populateKegiatanDropdowns();
-            renderAccountsReference();
-            const statTotalMasterEl = document.getElementById('statTotalMaster');
-            if (statTotalMasterEl) statTotalMasterEl.textContent = AppState.masterPegawai.length;
-            checkEventLockStatus();
-            updateAdminStats();
-            return;
-          }
-        } catch (err) {
-          console.warn('Batch getAll gagal, mencoba per tab:', err);
-        }
-      }
-
+      // Tahap 1 (Prioritas Utama - Super Ringan & Cepat):
+      // Ambil Daftar_Kegiatan & Master_Pegawai secara paralel terlebih dahulu agar pegawai bisa langsung
+      // memilih kegiatan dan mencari namanya dalam <1 detik tanpa terblokir unduhan foto Log_Presensi.
       await Promise.all([
         fetchDaftarKegiatan(),
-        fetchAkunRole(),
-        fetchMasterPegawai(),
-        fetchLogPresensi()
+        fetchMasterPegawai()
       ]);
+
+      // Rekonsiliasi deep-link QR jika belum terbuka saat cache masih kosong
+      if (typeof checkUrlKegiatanDeepLink === 'function') {
+        checkUrlKegiatanDeepLink(false);
+      }
+
+      // Tahap 2 (Sinkronisasi Latar Belakang - Tidak Memblokir Tampilan Pegawai):
+      // Ambil Log_Presensi & Akun_Role di background agar form tetap responsif seketika.
+      Promise.all([
+        fetchAkunRole(),
+        fetchLogPresensi()
+      ]).then(() => {
+        if (typeof checkUrlPhotoVerification === 'function') {
+          checkUrlPhotoVerification();
+        }
+      }).catch(err => {
+        console.warn('Sinkronisasi latar belakang selesai dengan peringatan:', err);
+      });
     }
 
     async function fetchDaftarKegiatan() {
@@ -2299,12 +2359,15 @@
         saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
       } catch (err) {
         console.warn('Gagal fetch Daftar_Kegiatan, gunakan cache/fallback:', err);
-        AppState.daftarKegiatan = loadLocalCache('Daftar_Kegiatan', [
-          { idKegiatan: "KEG-001", namaKegiatan: "Rapat Koordinasi Bulanan", tanggal: "2026-11-02", jamMulai: "08:00", batasToleransi: "08:10", lokasi: "Aula Utama", status: "Aktif" },
-          { idKegiatan: "KEG-002", namaKegiatan: "Sosialisasi Mutu & SDM", tanggal: "2026-11-02", jamMulai: "09:00", batasToleransi: "09:10", lokasi: "Ruang Rapat Lt. 2", status: "Aktif" },
-          { idKegiatan: "KEG-003", namaKegiatan: "Evaluasi Program Bulanan", tanggal: "2026-10-25", jamMulai: "13:00", batasToleransi: "13:10", lokasi: "Aula Utama", status: "Selesai" }
-        ]);
+        if (!AppState.daftarKegiatan.length) {
+          AppState.daftarKegiatan = loadLocalCache('Daftar_Kegiatan', [
+            { idKegiatan: "KEG-001", namaKegiatan: "Rapat Koordinasi Bulanan", tanggal: "2026-11-02", jamMulai: "08:00", batasToleransi: "08:10", lokasi: "Aula Utama", status: "Aktif" },
+            { idKegiatan: "KEG-002", namaKegiatan: "Sosialisasi Mutu & SDM", tanggal: "2026-11-02", jamMulai: "09:00", batasToleransi: "09:10", lokasi: "Ruang Rapat Lt. 2", status: "Aktif" },
+            { idKegiatan: "KEG-003", namaKegiatan: "Evaluasi Program Bulanan", tanggal: "2026-10-25", jamMulai: "13:00", batasToleransi: "13:10", lokasi: "Aula Utama", status: "Selesai" }
+          ]);
+        }
       }
+      AppState.isLoadingKegiatan = false;
       populateKegiatanDropdowns();
     }
 
@@ -2460,6 +2523,19 @@
       }
 
       if (!activeList.length) {
+        if (AppState.isLoadingKegiatan) {
+          container.innerHTML = `
+            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 animate-pulse space-y-2">
+              <div class="h-4 w-2/3 bg-slate-200 rounded"></div>
+              <div class="h-3 w-1/2 bg-slate-200/70 rounded"></div>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 animate-pulse space-y-2">
+              <div class="h-4 w-1/2 bg-slate-200 rounded"></div>
+              <div class="h-3 w-2/5 bg-slate-200/70 rounded"></div>
+            </div>
+          `;
+          return;
+        }
         container.innerHTML = `
           <div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-1.5">
             <h4 class="text-sm font-semibold text-slate-700">Belum Ada Kegiatan Aktif</h4>
@@ -2535,8 +2611,20 @@
       // Pada saat awal buka aplikasi (AppState.selectedKegiatan === null), JANGAN pilih otomatis
       // agar pegawai secara sadar memilih kegiatan terlebih dahulu di halaman Pilih Kegiatan.
       if (AppState.selectedKegiatan) {
-        const stillActive = activeList.find(k => k.namaKegiatan === AppState.selectedKegiatan.namaKegiatan);
-        AppState.selectedKegiatan = stillActive || null;
+        const matchedOnServer = AppState.daftarKegiatan.find(k =>
+          (k.idKegiatan && AppState.selectedKegiatan.idKegiatan && String(k.idKegiatan).trim().toLowerCase() === String(AppState.selectedKegiatan.idKegiatan).trim().toLowerCase()) ||
+          (k.namaKegiatan || '').trim().toLowerCase() === (AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase()
+        );
+        if (matchedOnServer) {
+          if ((matchedOnServer.status || '').trim().toLowerCase() === 'aktif') {
+            AppState.selectedKegiatan = matchedOnServer;
+          } else {
+            AppState.selectedKegiatan = null;
+            showToast(`Kegiatan "${matchedOnServer.namaKegiatan}" telah selesai.`, 'warning');
+          }
+        } else if (!AppState.selectedKegiatan._fromQrInstant) {
+          AppState.selectedKegiatan = null;
+        }
       }
 
       renderKegiatanPickerCards();
@@ -2675,11 +2763,11 @@
     function backToKegiatanPicker() {
       stopCamera();
       AppState.selectedKegiatan = null;
-      // Bersihkan query ?kegiatan=... dari URL agar reload tidak memaksa kembali ke acara sebelumnya
+      // Bersihkan query ?kegiatan=... beserta metadata QR dari URL agar reload tidak memaksa kembali ke acara sebelumnya
       try {
         const url = new URL(window.location.href);
         if (url.searchParams.has('kegiatan') && url.searchParams.get('verify') !== '1') {
-          url.searchParams.delete('kegiatan');
+          ['kegiatan', 'nama', 'tgl', 'mulai', 'tol', 'lok'].forEach(p => url.searchParams.delete(p));
           window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
         }
       } catch (e) {}
@@ -2807,10 +2895,12 @@
         }
       } else {
         // BELUM ABSEN DI ACARA INI -> Buka form presensi
+        const wasFormHidden = formCard.classList.contains('hidden');
         formCard.classList.remove('hidden');
         passCard.classList.add('hidden');
 
-        if (typeof resizeSignatureCanvas === 'function') {
+        // Hanya resize canvas tanda tangan saat form baru dibuka (jangan ganggu saat sinkronisasi latar belakang)
+        if (wasFormHidden && typeof resizeSignatureCanvas === 'function') {
           setTimeout(() => resizeSignatureCanvas(), 30);
         }
 
@@ -2819,7 +2909,7 @@
           adminLockStatus.className = 'font-semibold text-emerald-600';
         }
 
-        if (AppState.activeTab === 'pegawai' && !AppState.capturedPhotoBase64) {
+        if (AppState.activeTab === 'pegawai' && !AppState.capturedPhotoBase64 && !AppState.cameraStream) {
           startCamera();
         }
       }
@@ -2958,46 +3048,199 @@
     // 8. KAMERA WEBRTC & KOMPRESI HTML5 CANVAS
     // ==========================================
     let facingMode = 'user'; // default: 'user' (Kamera Depan)
+    let cameraPermissionGranted = false;
+    let cachedCameraDevices = { frontId: null, rearId: null, total: 0 };
+
+    function updateCameraFacingToggleUI(mode) {
+      const btnFront = document.getElementById('btnCamModeFront');
+      const btnRear = document.getElementById('btnCamModeRear');
+      const flipBtnText = document.getElementById('flipCameraBtnText');
+      if (btnFront && btnRear) {
+        if (mode === 'user') {
+          btnFront.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-white text-slate-900';
+          btnRear.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-white/85 hover:text-white';
+        } else {
+          btnFront.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-white/85 hover:text-white';
+          btnRear.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-white text-slate-900';
+        }
+      }
+      if (flipBtnText) {
+        flipBtnText.textContent = (mode === 'user') ? 'Kamera Belakang' : 'Kamera Depan';
+      }
+    }
+
+    async function refreshAvailableCameras() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        cachedCameraDevices.total = videoInputs.length;
+        cachedCameraDevices.frontId = null;
+        cachedCameraDevices.rearId = null;
+
+        videoInputs.forEach(d => {
+          const label = (d.label || '').toLowerCase();
+          if (/back|rear|environment|belakang|world/.test(label)) {
+            if (!cachedCameraDevices.rearId) cachedCameraDevices.rearId = d.deviceId;
+          } else if (/front|user|depan|selfie|facetime/.test(label)) {
+            if (!cachedCameraDevices.frontId) cachedCameraDevices.frontId = d.deviceId;
+          }
+        });
+      } catch (e) {
+        // Ignore enumerate errors
+      }
+    }
+
+    async function acquireCameraStream(targetFacing) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Browser ini tidak mendukung akses kamera langsung. Gunakan tombol Kamera Depan/Belakang di bawah.');
+      }
+
+      const preferredDeviceId = targetFacing === 'environment'
+        ? cachedCameraDevices.rearId
+        : cachedCameraDevices.frontId;
+
+      // Urutan percobaan dari paling akurat (exact facing / deviceId spesifik) hingga fallback paling kompatibel
+      const attempts = [];
+      if (preferredDeviceId) {
+        attempts.push({
+          video: { deviceId: { exact: preferredDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+      }
+      attempts.push({
+        video: { facingMode: { exact: targetFacing }, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      attempts.push({
+        video: { facingMode: { ideal: targetFacing }, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      attempts.push({ video: true, audio: false });
+
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          cameraPermissionGranted = true;
+          return stream;
+        } catch (err) {
+          lastErr = err;
+          // Jika user menolak izin secara eksplisit, jangan terus mengulang
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            throw err;
+          }
+        }
+      }
+      throw lastErr || new Error('Kamera tidak tersedia.');
+    }
+
+    // Otomatis memunculkan dialog "Izinkan Akses Kamera" begitu pegawai membuka link (berlaku untuk kamera depan & belakang)
+    async function prewarmCameraPermissionOnEntry() {
+      if (AppState.activeTab !== 'pegawai') return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      // Jika form presensi sudah terbuka (misal lewat QR Code), startCamera() sudah berjalan langsung
+      if (AppState.selectedKegiatan || AppState.cameraStream || AppState.isCheckingCamera) return;
+
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const perm = await navigator.permissions.query({ name: 'camera' });
+          if (perm.state === 'granted') {
+            cameraPermissionGranted = true;
+            await refreshAvailableCameras();
+            return;
+          }
+          if (perm.state === 'denied') return;
+        }
+      } catch (e) {
+        // Safari/iOS belum mendukung permissions.query({ name: 'camera' }) -> langsung minta izin
+      }
+
+      try {
+        AppState.isCheckingCamera = true;
+        const tempStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'user' } },
+          audio: false
+        });
+        cameraPermissionGranted = true;
+        await refreshAvailableCameras();
+        // Matikan sementara bila user masih di halaman Pilih Kegiatan; akan langsung aktif tanpa prompt ulang begitu pilih acara
+        if (!AppState.selectedKegiatan) {
+          tempStream.getTracks().forEach(t => t.stop());
+        } else {
+          // User keburu memilih kegiatan selama prompt -> pakai stream ini langsung
+          AppState.cameraStream = tempStream;
+          const video = document.getElementById('cameraVideo');
+          if (video) {
+            video.srcObject = tempStream;
+            video.classList.add('mirror-camera');
+            await video.play();
+            video.classList.remove('hidden');
+          }
+          const errorBox = document.getElementById('cameraErrorBox');
+          if (errorBox) errorBox.classList.add('hidden');
+          updateCameraFacingToggleUI('user');
+        }
+      } catch (err) {
+        // Beberapa browser HP mewajibkan sentuhan pertama sebelum prompt kamera muncul -> siapkan trigger otomatis di tap pertama
+        if (!cameraPermissionGranted) {
+          const onFirstGesture = () => {
+            document.removeEventListener('pointerdown', onFirstGesture);
+            if (!cameraPermissionGranted && AppState.activeTab === 'pegawai' && !AppState.selectedKegiatan && !AppState.isCheckingCamera) {
+              prewarmCameraPermissionOnEntry();
+            }
+          };
+          document.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+        }
+      } finally {
+        AppState.isCheckingCamera = false;
+      }
+    }
 
     async function switchToRearCameraForAkhwat() {
-      if (facingMode !== 'environment') {
-        await toggleCameraFacing();
-      } else if (!AppState.cameraStream) {
-        await startCamera();
+      await setCameraFacing('environment');
+    }
+
+    async function setCameraFacing(targetMode) {
+      if (targetMode !== 'user' && targetMode !== 'environment') return;
+      if (facingMode === targetMode && AppState.cameraStream) {
+        updateCameraFacingToggleUI(targetMode);
+        return;
       }
-      showToast('Kamera Belakang aktif. Silakan ambil foto sekitar lokasi kegiatan.', 'info');
+      facingMode = targetMode;
+      AppState.cameraFacingMode = targetMode;
+      updateCameraFacingToggleUI(targetMode);
+      await startCamera(true);
     }
 
     async function toggleCameraFacing() {
-      // a. Hentikan stream video yang sedang berjalan
-      if (AppState.cameraStream) {
-        AppState.cameraStream.getTracks().forEach(t => t.stop());
-        AppState.cameraStream = null;
-      }
+      const nextMode = (facingMode === 'user') ? 'environment' : 'user';
+      await setCameraFacing(nextMode);
+    }
+
+    async function startCamera(showSwitchToast = false) {
+      if (AppState.isCheckingCamera) return;
+      AppState.isCheckingCamera = true;
       const video = document.getElementById('cameraVideo');
-      if (video) video.srcObject = null;
-
-      // b. Ubah facingMode dari "user" (Kamera Depan) menjadi "environment" (Kamera Belakang) atau sebaliknya
-      facingMode = (facingMode === 'user') ? 'environment' : 'user';
-      AppState.cameraFacingMode = facingMode;
-
       const errorBox = document.getElementById('cameraErrorBox');
       const statusBadge = document.getElementById('cameraStatusBadge');
-      const flipBtnText = document.getElementById('flipCameraBtnText');
+      const btnFlipFloat = document.getElementById('btnFlipCameraFloating');
 
-      // c. Panggil ulang getUserMedia dengan facingMode ideal (Kamera Belakang/Depan)
+      const hadRunningStream = Boolean(AppState.cameraStream);
+      stopCamera();
+      // Jeda singkat agar hardware kamera depan/belakang di HP selesai dilepas sebelum membuka lensa sebaliknya
+      if (hadRunningStream) {
+        await new Promise(resolve => setTimeout(resolve, 140));
+      }
+
       try {
-        const constraints = {
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 640 },
-            height: { ideal: 480 }
-          },
-          audio: false
-        };
-
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        facingMode = AppState.cameraFacingMode || 'user';
+        const stream = await acquireCameraStream(facingMode);
         AppState.cameraStream = stream;
+
+        // Sinkronkan daftar kamera depan & belakang setelah izin aktif
+        refreshAvailableCameras();
+
         if (video) {
           video.srcObject = stream;
           if (facingMode === 'user') {
@@ -3008,82 +3251,37 @@
           await video.play();
           video.classList.remove('hidden');
         }
+
         if (errorBox) errorBox.classList.add('hidden');
-        const btnFlipFloat = document.getElementById('btnFlipCameraFloating');
         if (btnFlipFloat) btnFlipFloat.classList.remove('hidden');
+        updateCameraFacingToggleUI(facingMode);
+
         if (statusBadge) {
           statusBadge.textContent = (facingMode === 'user') ? 'Kamera Depan' : 'Kamera Belakang';
           statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold';
         }
-        if (flipBtnText) {
-          flipBtnText.textContent = (facingMode === 'user') ? 'Kamera Belakang' : 'Kamera Depan';
-        }
-        showToast(`Beralih ke ${facingMode === 'user' ? 'Kamera Depan' : 'Kamera Belakang'}`, 'info', 1800);
-      } catch (err) {
-        console.warn('Gagal membalik kamera:', err);
-        if (errorBox) errorBox.classList.remove('hidden');
-        const btnFlipFloat = document.getElementById('btnFlipCameraFloating');
-        if (btnFlipFloat) btnFlipFloat.classList.add('hidden');
-        if (statusBadge) {
-          statusBadge.textContent = 'Kamera Gagal';
-          statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold';
-        }
-        showToast('Kamera tidak dapat dialihkan: ' + (err.message || 'Perangkat tidak memiliki kamera kedua atau akses ditolak.'), 'error');
-      }
-    }
-
-    async function startCamera() {
-      if (AppState.isCheckingCamera) return;
-      AppState.isCheckingCamera = true;
-      const video = document.getElementById('cameraVideo');
-      const errorBox = document.getElementById('cameraErrorBox');
-      const statusBadge = document.getElementById('cameraStatusBadge');
-      const flipBtnText = document.getElementById('flipCameraBtnText');
-
-      stopCamera();
-
-      try {
-        facingMode = AppState.cameraFacingMode || 'user';
-        const constraints = {
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 640 },
-            height: { ideal: 480 }
-          },
-          audio: false
-        };
-
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        AppState.cameraStream = stream;
-        video.srcObject = stream;
-        if (facingMode === 'user') {
-          video.classList.add('mirror-camera');
-        } else {
-          video.classList.remove('mirror-camera');
-        }
-        await video.play();
-
-        errorBox.classList.add('hidden');
-        video.classList.remove('hidden');
-        const btnFlipFloat = document.getElementById('btnFlipCameraFloating');
-        if (btnFlipFloat) btnFlipFloat.classList.remove('hidden');
-        statusBadge.textContent = (facingMode === 'user') ? 'Kamera Depan' : 'Kamera Belakang';
-        statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold';
-        if (flipBtnText) {
-          flipBtnText.textContent = (facingMode === 'user') ? 'Kamera Belakang' : 'Kamera Depan';
+        if (showSwitchToast) {
+          showToast(`${facingMode === 'user' ? 'Kamera Depan' : 'Kamera Belakang'} aktif`, 'info', 1800);
         }
       } catch (err) {
         console.warn('Gagal mengakses kamera:', err);
-        errorBox.classList.remove('hidden');
-        const btnFlipFloat = document.getElementById('btnFlipCameraFloating');
+        if (errorBox) errorBox.classList.remove('hidden');
         if (btnFlipFloat) btnFlipFloat.classList.add('hidden');
-        statusBadge.textContent = 'Kamera Nonaktif';
-        statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold';
-        document.getElementById('cameraErrorMessage').textContent =
-          'Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.');
+        if (statusBadge) {
+          statusBadge.textContent = 'Kamera Nonaktif';
+          statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold';
+        }
+        const errMsgEl = document.getElementById('cameraErrorMessage');
+        if (errMsgEl) {
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            errMsgEl.textContent = 'Izin kamera belum diaktifkan di browser. Izinkan kamera di pengaturan alamat browser, atau gunakan tombol Kamera Depan / Belakang di bawah.';
+          } else {
+            errMsgEl.textContent = 'Tidak dapat membuka pratinjau kamera: ' + (err.message || 'Gunakan tombol Kamera Depan / Belakang di bawah.');
+          }
+        }
       } finally {
         AppState.isCheckingCamera = false;
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
       }
     }
 
@@ -6133,7 +6331,16 @@
       const base = `${window.location.origin}${window.location.pathname}`;
       if (!kegiatanObj) return base;
       const key = (kegiatanObj.idKegiatan || kegiatanObj.namaKegiatan || '').trim();
-      return key ? `${base}?kegiatan=${encodeURIComponent(key)}` : base;
+      if (!key) return base;
+      // Sertakan metadata ringkas langsung di URL QR agar HP pegawai bisa membuka form secara instan (0ms) tanpa menunggu loading server
+      const params = new URLSearchParams();
+      params.set('kegiatan', key);
+      if (kegiatanObj.namaKegiatan) params.set('nama', kegiatanObj.namaKegiatan.trim());
+      if (kegiatanObj.tanggal) params.set('tgl', kegiatanObj.tanggal.trim());
+      if (kegiatanObj.jamMulai) params.set('mulai', kegiatanObj.jamMulai.trim());
+      if (kegiatanObj.batasToleransi) params.set('tol', kegiatanObj.batasToleransi.trim());
+      if (kegiatanObj.lokasi) params.set('lok', kegiatanObj.lokasi.trim());
+      return `${base}?${params.toString()}`;
     }
 
     function drawQrToCanvas(canvas, text, sizePx = 240, quietZoneModules = 2) {
@@ -6373,7 +6580,7 @@
       showToast('Poster QR Code Presensi berhasil diunduh!', 'success');
     }
 
-    function checkUrlKegiatanDeepLink() {
+    function checkUrlKegiatanDeepLink(isInstantPhase = false) {
       const params = new URLSearchParams(window.location.search);
       if (params.get('verify') === '1') return;
       const kegParam = String(params.get('kegiatan') || '').trim();
@@ -6385,22 +6592,60 @@
         String(k.namaKegiatan || '').trim().toLowerCase() === targetLower
       );
 
-      switchRoleView('pegawai');
+      switchTab('pegawai');
 
-      if (!found) {
+      if (found) {
+        if ((found.status || '').trim().toLowerCase() !== 'aktif') {
+          if (!isInstantPhase) {
+            AppState.selectedKegiatan = null;
+            checkEventLockStatus();
+            showToast(`Kegiatan "${found.namaKegiatan}" sudah selesai atau belum aktif.`, 'warning');
+          }
+          return;
+        }
+        // Jika sudah terbuka untuk kegiatan yang sama pada fase instan, cukup perbarui detail tanpa reset input user
+        if (
+          AppState.selectedKegiatan &&
+          (AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase() === (found.namaKegiatan || '').trim().toLowerCase()
+        ) {
+          AppState.selectedKegiatan = found;
+          updateActiveEventUI();
+          return;
+        }
+        selectKegiatanFromPicker(found.namaKegiatan);
+        return;
+      }
+
+      // Fase Instan (0ms): Jika belum ada di cache lokal, bangun langsung dari metadata URL QR agar ZERO loading!
+      if (isInstantPhase) {
+        const namaParam = String(params.get('nama') || '').trim();
+        if (namaParam) {
+          const jamMulai = String(params.get('mulai') || '08:00').trim();
+          const batasTol = String(params.get('tol') || calculateToleranceFromJamMulai(jamMulai, 10)).trim();
+          const instantEvent = {
+            idKegiatan: kegParam,
+            namaKegiatan: namaParam,
+            tanggal: String(params.get('tgl') || new Date().toISOString().slice(0, 10)).trim(),
+            jamMulai,
+            batasToleransi: batasTol,
+            lokasi: String(params.get('lok') || 'Lokasi Acara').trim(),
+            status: 'Aktif',
+            _fromQrInstant: true
+          };
+          AppState.selectedKegiatan = instantEvent;
+          updateActiveEventUI();
+          checkEventLockStatus();
+        }
+        return;
+      }
+
+      // Fase setelah server selesai memuat: jika tetap tidak ditemukan dan belum terbuka via QR instan
+      if (!AppState.selectedKegiatan) {
         showToast('Kegiatan dari QR Code tidak ditemukan. Silakan pilih kegiatan di daftar.', 'warning');
-        return;
       }
-
-      if ((found.status || '').trim().toLowerCase() !== 'aktif') {
-        showToast(`Kegiatan "${found.namaKegiatan}" sudah selesai atau belum aktif.`, 'warning');
-        return;
-      }
-
-      selectKegiatanFromPicker(found.namaKegiatan);
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       initDeviceId();
       preloadLogoBase64();
       initSignaturePad();
@@ -6423,11 +6668,17 @@
         }
       }
 
-      lucide.createIcons();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
 
-      await fetchAllData();
-      checkUrlKegiatanDeepLink();
-      checkUrlPhotoVerification();
+      // 1. Tampilkan data cache lokal secara instan (0ms) & buka langsung kegiatan dari QR Code jika ada
+      hydrateFromLocalCache();
+      checkUrlKegiatanDeepLink(true);
+
+      // 2. Otomatis minta izin akses kamera (depan & belakang) begitu masuk ke link
+      prewarmCameraPermissionOnEntry();
+
+      // 3. Sinkronisasi data terbaru dari Google Sheets secara bertahap di latar belakang (non-blocking)
+      fetchAllData();
       initAutoWaReminderScheduler();
     });
   </script>
