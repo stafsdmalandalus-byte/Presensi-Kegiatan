@@ -237,6 +237,41 @@
               </div>
             </div>
 
+            <!-- Akses Gabung Acara Online (Tampil Otomatis Jika Panitia Menyertakan Link Meet/Zoom) -->
+            <div id="passOnlineMeetingBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#15803D] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="video" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <p id="passOnlineMeetingTitle" class="font-bold text-slate-900 text-sm">Ikuti Acara Secara Online</p>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Bagi yang berhalangan hadir langsung, silakan klik tombol di bawah untuk bergabung.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  id="passOnlineMeetingBtn"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#136F38] text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer"
+                >
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span id="passOnlineMeetingBtnText">Gabung Acara Online</span>
+                </a>
+                <button
+                  type="button"
+                  onclick="copyPassOnlineMeetingLink()"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin Link</span>
+                </button>
+              </div>
+            </div>
+
             <!-- Keterangan Tunjukkan Kepada Penyelenggara Acara -->
             <div class="bg-gradient-to-r from-[#15803D]/12 via-[#15803D]/8 to-[#FEF08A]/50 border-2 border-[#15803D]/35 text-[#0F4F29] p-4 rounded-xl text-xs sm:text-sm flex items-start gap-3 shadow-2xs">
               <div class="w-8 h-8 rounded-lg bg-[#15803D] text-[#FEF08A] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
@@ -889,6 +924,21 @@
                 />
               </div>
 
+              <div>
+                <label for="inputLinkOnlineBaru" class="text-xs font-semibold text-slate-700 block mb-1">
+                  Link Meeting Online <span class="text-slate-400 font-normal">(Opsional — Google Meet / Zoom / YouTube)</span>
+                </label>
+                <input
+                  type="text"
+                  id="inputLinkOnlineBaru"
+                  placeholder="https://meet.google.com/... atau https://zoom.us/j/..."
+                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">
+                  Jika diisi, pegawai yang sudah presensi dapat langsung mengklik link ini untuk mengikuti acara secara online.
+                </p>
+              </div>
+
               <button
                 type="submit"
                 id="btnSubmitKegiatanBaru"
@@ -1004,6 +1054,17 @@
                   <i data-lucide="save" class="w-3.5 h-3.5"></i>
                   <span id="btnSaveTokenKegiatanText">Simpan</span>
                 </button>
+              </div>
+              <div class="sm:col-span-12">
+                <label for="inputLinkOnlineEdit" class="text-[11px] font-bold text-slate-700 block mb-1">
+                  Link Meeting Online <span class="text-slate-400 font-normal">(Opsional — Google Meet / Zoom / YouTube)</span>
+                </label>
+                <input
+                  type="text"
+                  id="inputLinkOnlineEdit"
+                  placeholder="Tempel link Google Meet / Zoom di sini agar pegawai bisa bergabung online setelah presensi"
+                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
               </div>
             </form>
 
@@ -2106,9 +2167,128 @@
       return defaultFallback;
     }
 
+    // ==========================================
+    // HELPER LINK MEETING ONLINE (MEET / ZOOM / LAINNYA)
+    // ==========================================
+    function normalizeOnlineMeetingUrl(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+      if (!/^https?:\/\//i.test(s)) {
+        // Jika user menempel langsung tanpa https:// (misal meet.google.com/xxx atau zoom.us/j/xxx)
+        if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/|\?|$)/.test(s)) {
+          s = 'https://' + s;
+        } else {
+          return '';
+        }
+      }
+      try {
+        const parsed = new URL(s);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+        return parsed.href;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getOnlinePlatformInfo(url) {
+      const lower = String(url || '').toLowerCase();
+      if (lower.includes('meet.google.com')) {
+        return { label: 'Google Meet', cta: 'Gabung Google Meet' };
+      }
+      if (lower.includes('zoom.us') || lower.includes('zoom.com')) {
+        return { label: 'Zoom Meeting', cta: 'Gabung Zoom Meeting' };
+      }
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+        return { label: 'Live YouTube', cta: 'Tonton Live YouTube' };
+      }
+      if (lower.includes('teams.microsoft.com') || lower.includes('teams.live.com')) {
+        return { label: 'Microsoft Teams', cta: 'Gabung Microsoft Teams' };
+      }
+      return { label: 'Link Online', cta: 'Gabung Acara Online' };
+    }
+
+    function getStoredEventOnlineLinksMap() {
+      try {
+        const raw = localStorage.getItem('presensi_event_online_links');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStoredEventOnlineLink(idOrName, url) {
+      if (!idOrName) return;
+      try {
+        const map = getStoredEventOnlineLinksMap();
+        const key = String(idOrName).trim().toLowerCase();
+        if (url) {
+          map[key] = url;
+        } else {
+          delete map[key];
+        }
+        localStorage.setItem('presensi_event_online_links', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function normalizeKegiatanRow(row) {
+      if (!row || typeof row !== 'object') return row;
+      const copy = { ...row };
+      let lokasi = String(copy.lokasi || '').trim();
+      let linkOnline = normalizeOnlineMeetingUrl(copy.linkOnline || copy.linkMeeting || copy.onlineLink || '');
+
+      // Ekstrak link online yang disimpan berdampingan pada kolom lokasi ("Aula Utama | https://meet.google.com/...")
+      // agar sinkron lintas perangkat langsung tanpa wajib mengubah kolom header Google Sheets
+      const embeddedMatch = lokasi.match(/\s*\|\s*(https?:\/\/\S+)\s*$/i);
+      if (embeddedMatch) {
+        if (!linkOnline) {
+          linkOnline = normalizeOnlineMeetingUrl(embeddedMatch[1]);
+        }
+        lokasi = lokasi.slice(0, embeddedMatch.index).trim();
+      }
+
+      if (!linkOnline) {
+        const map = getStoredEventOnlineLinksMap();
+        const byId = copy.idKegiatan ? map[String(copy.idKegiatan).trim().toLowerCase()] : '';
+        const byName = copy.namaKegiatan ? map[String(copy.namaKegiatan).trim().toLowerCase()] : '';
+        linkOnline = normalizeOnlineMeetingUrl(byId || byName || '');
+      }
+
+      copy.lokasi = lokasi;
+      copy.linkOnline = linkOnline;
+      return copy;
+    }
+
+    function normalizeKegiatanList(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(normalizeKegiatanRow);
+    }
+
+    function serializeKegiatanForSheet(row) {
+      const clean = normalizeKegiatanRow(row);
+      const lokasiForSheet = clean.linkOnline
+        ? `${clean.lokasi || 'Online'} | ${clean.linkOnline}`
+        : (clean.lokasi || '');
+      return {
+        ...clean,
+        lokasi: lokasiForSheet,
+        linkOnline: clean.linkOnline || ''
+      };
+    }
+
+    async function copyPassOnlineMeetingLink() {
+      const link = AppState.selectedKegiatan ? normalizeOnlineMeetingUrl(AppState.selectedKegiatan.linkOnline) : '';
+      if (!link) return;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Link acara online berhasil disalin!', 'success');
+      } catch (e) {
+        showToast(`Link online: ${link}`, 'info');
+      }
+    }
+
     // Hydrate instan (0ms) dari cache lokal agar daftar kegiatan & pegawai langsung siap tanpa menunggu loading server
     function hydrateFromLocalCache() {
-      const cachedKegiatan = loadLocalCache('Daftar_Kegiatan', []);
+      const cachedKegiatan = normalizeKegiatanList(loadLocalCache('Daftar_Kegiatan', []));
       const cachedPegawai = loadLocalCache('Master_Pegawai', []);
       const cachedAccounts = loadLocalCache('Akun_Role', []);
       const cachedLogs = loadLocalCache('Log_Presensi', []);
@@ -2355,16 +2535,17 @@
 
     async function fetchDaftarKegiatan() {
       try {
-        AppState.daftarKegiatan = await apiFetchSheet('Daftar_Kegiatan');
+        const fetched = await apiFetchSheet('Daftar_Kegiatan');
+        AppState.daftarKegiatan = normalizeKegiatanList(fetched);
         saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
       } catch (err) {
         console.warn('Gagal fetch Daftar_Kegiatan, gunakan cache/fallback:', err);
         if (!AppState.daftarKegiatan.length) {
-          AppState.daftarKegiatan = loadLocalCache('Daftar_Kegiatan', [
+          AppState.daftarKegiatan = normalizeKegiatanList(loadLocalCache('Daftar_Kegiatan', [
             { idKegiatan: "KEG-001", namaKegiatan: "Rapat Koordinasi Bulanan", tanggal: "2026-11-02", jamMulai: "08:00", batasToleransi: "08:10", lokasi: "Aula Utama", status: "Aktif" },
             { idKegiatan: "KEG-002", namaKegiatan: "Sosialisasi Mutu & SDM", tanggal: "2026-11-02", jamMulai: "09:00", batasToleransi: "09:10", lokasi: "Ruang Rapat Lt. 2", status: "Aktif" },
             { idKegiatan: "KEG-003", namaKegiatan: "Evaluasi Program Bulanan", tanggal: "2026-10-25", jamMulai: "13:00", batasToleransi: "13:10", lokasi: "Aula Utama", status: "Selesai" }
-          ]);
+          ]));
         }
       }
       AppState.isLoadingKegiatan = false;
@@ -2578,6 +2759,7 @@
                 <span>${escapeHtml(k.tanggal || '-')}</span>
                 <span class="text-slate-300">&middot;</span>
                 <span class="font-medium text-slate-700 tabular-nums">Mulai ${escapeHtml(jam)} (Tol. ${escapeHtml(tol)} WIB)</span>
+                ${k.linkOnline ? `<span class="text-slate-300">&middot;</span><span class="font-medium text-[#15803D]">Tersedia Online</span>` : ''}
               </div>
             </div>
             <div class="flex items-center justify-end shrink-0">
@@ -2720,6 +2902,7 @@
           const tol = k.batasToleransi || calculateToleranceFromJamMulai(jam, 10);
           waktuEl.textContent = `Mulai: ${jam} WIB • Toleransi: ${tol} WIB (10 Menit)`;
         }
+        updatePassOnlineMeetingUI(k);
       } else {
         const activeCount = AppState.daftarKegiatan.filter(item => (item.status || '').trim().toLowerCase() === 'aktif').length;
         if (banner) {
@@ -2736,7 +2919,27 @@
           lockBadge.classList.add('hidden');
         }
         if (adminLockKeyDisplay) adminLockKeyDisplay.textContent = 'Belum memilih acara';
-        if (waktuEl) waktuEl.textContent = 'Mulai: - | Toleransi: -';
+        updatePassOnlineMeetingUI(null);
+      }
+    }
+
+    function updatePassOnlineMeetingUI(kegiatanObj) {
+      const onlineBox = document.getElementById('passOnlineMeetingBox');
+      const onlineBtn = document.getElementById('passOnlineMeetingBtn');
+      const onlineBtnText = document.getElementById('passOnlineMeetingBtnText');
+      const onlineTitle = document.getElementById('passOnlineMeetingTitle');
+      if (!onlineBox || !onlineBtn) return;
+
+      const onlineUrl = normalizeOnlineMeetingUrl(kegiatanObj && kegiatanObj.linkOnline);
+      if (onlineUrl) {
+        const info = getOnlinePlatformInfo(onlineUrl);
+        onlineBtn.href = onlineUrl;
+        if (onlineBtnText) onlineBtnText.textContent = info.cta;
+        if (onlineTitle) onlineTitle.textContent = `Ikuti Acara via ${info.label}`;
+        onlineBox.classList.remove('hidden');
+      } else {
+        onlineBtn.href = '#';
+        onlineBox.classList.add('hidden');
       }
     }
 
@@ -2767,7 +2970,7 @@
       try {
         const url = new URL(window.location.href);
         if (url.searchParams.has('kegiatan') && url.searchParams.get('verify') !== '1') {
-          ['kegiatan', 'nama', 'tgl', 'mulai', 'tol', 'lok'].forEach(p => url.searchParams.delete(p));
+          ['kegiatan', 'nama', 'tgl', 'mulai', 'tol', 'lok', 'meet'].forEach(p => url.searchParams.delete(p));
           window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
         }
       } catch (e) {}
@@ -2887,6 +3090,25 @@
           document.getElementById('passFoto').src = photoUrl;
         } else {
           document.getElementById('passFoto').src = 'https://placehold.co/240x180/065f46/ffffff?text=Terverifikasi';
+        }
+
+        // Tampilkan tombol Gabung Acara Online jika panitia menyertakan link Meet/Zoom untuk kegiatan ini
+        const onlineBox = document.getElementById('passOnlineMeetingBox');
+        const onlineBtn = document.getElementById('passOnlineMeetingBtn');
+        const onlineBtnText = document.getElementById('passOnlineMeetingBtnText');
+        const onlineTitle = document.getElementById('passOnlineMeetingTitle');
+        const onlineUrl = normalizeOnlineMeetingUrl(AppState.selectedKegiatan && AppState.selectedKegiatan.linkOnline);
+        if (onlineBox && onlineBtn) {
+          if (onlineUrl) {
+            const info = getOnlinePlatformInfo(onlineUrl);
+            onlineBtn.href = onlineUrl;
+            if (onlineBtnText) onlineBtnText.textContent = info.cta;
+            if (onlineTitle) onlineTitle.textContent = `Ikuti Acara via ${info.label}`;
+            onlineBox.classList.remove('hidden');
+          } else {
+            onlineBtn.href = '#';
+            onlineBox.classList.add('hidden');
+          }
         }
 
         if (adminLockStatus) {
@@ -3986,7 +4208,7 @@
               sheet: 'Daftar_Kegiatan',
               keyColumn: 'idKegiatan',
               keyValue: found.idKegiatan,
-              data: [found]
+              data: [serializeKegiatanForSheet(found)]
             })
           });
         }
@@ -4021,6 +4243,10 @@
           if (tokenInput && !tokenInput.value) {
             tokenInput.value = getEventToken(firstActive);
           }
+          const linkInput = document.getElementById('inputLinkOnlineEdit');
+          if (linkInput && !linkInput.value) {
+            linkInput.value = firstActive.linkOnline || '';
+          }
         }
       }
 
@@ -4044,10 +4270,14 @@
           : `<button type="button" onclick="handleUpdateStatusKegiatan('${escapeHtml(k.idKegiatan)}', 'Aktif')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer" title="Aktifkan kegiatan ini agar muncul di form presensi pegawai"><span>Aktifkan</span></button>`;
 
         const waUrl = buildWhatsAppTokenUrl(k, token, phoneVal);
+        const onlineInfo = k.linkOnline ? getOnlinePlatformInfo(k.linkOnline) : null;
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(k.namaKegiatan || '-')}</td>
+            <td class="px-3 py-2.5">
+              <div class="font-semibold text-slate-900">${escapeHtml(k.namaKegiatan || '-')}</div>
+              ${onlineInfo ? `<div class="text-[11px] text-[#15803D] font-medium mt-0.5">Online &middot; ${escapeHtml(onlineInfo.label)}</div>` : ''}
+            </td>
             <td class="px-3 py-2.5">
               <div class="flex flex-wrap items-center gap-2">
                 ${statusBadge}
@@ -4188,21 +4418,25 @@
     function handleSelectKegiatanTokenTargetChange() {
       const selectTarget = document.getElementById('selectKegiatanTokenTarget');
       const tokenInput = document.getElementById('inputCustomTokenKegiatan');
+      const linkInput = document.getElementById('inputLinkOnlineEdit');
       if (!selectTarget || !tokenInput) return;
       const found = AppState.daftarKegiatan.find(k => k.idKegiatan === selectTarget.value);
       if (found) {
         tokenInput.value = getEventToken(found);
+        if (linkInput) linkInput.value = found.linkOnline || '';
       }
     }
 
     function selectEventForTokenEdit(idKegiatan) {
       const selectTarget = document.getElementById('selectKegiatanTokenTarget');
       const tokenInput = document.getElementById('inputCustomTokenKegiatan');
+      const linkInput = document.getElementById('inputLinkOnlineEdit');
       if (!selectTarget || !tokenInput) return;
       selectTarget.value = idKegiatan;
       const found = AppState.daftarKegiatan.find(k => k.idKegiatan === idKegiatan);
       if (found) {
         tokenInput.value = getEventToken(found);
+        if (linkInput) linkInput.value = found.linkOnline || '';
         tokenInput.focus();
         tokenInput.select();
       }
@@ -4260,13 +4494,31 @@
       const btnSave = document.getElementById('btnSaveTokenKegiatan');
       const btnText = document.getElementById('btnSaveTokenKegiatanText');
       if (btnSave) btnSave.disabled = true;
-      if (btnText) btnText.textContent = 'Menyimpan Token...';
+      if (btnText) btnText.textContent = 'Menyimpan...';
 
-      // Simpan secara lokal terlebih dahulu
+      // Perbarui Link Meeting Online jika diisi / diubah
+      const linkInput = document.getElementById('inputLinkOnlineEdit');
+      if (linkInput) {
+        const rawLink = linkInput.value.trim();
+        const normalizedLink = normalizeOnlineMeetingUrl(rawLink);
+        if (rawLink && !normalizedLink) {
+          if (btnSave) btnSave.disabled = false;
+          if (btnText) btnText.textContent = 'Simpan';
+          showToast('Format link meeting online tidak valid. Contoh: https://meet.google.com/xxx-xxxx-xxx', 'error');
+          return;
+        }
+        foundKeg.linkOnline = normalizedLink;
+        saveStoredEventOnlineLink(foundKeg.idKegiatan, normalizedLink);
+        saveStoredEventOnlineLink(foundKeg.namaKegiatan, normalizedLink);
+        saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
+        populateKegiatanDropdowns();
+      }
+
+      // Simpan token secara lokal terlebih dahulu
       saveStoredCustomEventToken(foundKeg.idKegiatan, newToken);
       saveStoredCustomEventToken(foundKeg.namaKegiatan, newToken);
 
-      // Sinkronkan juga ke SheetDB tab Akun_Role agar token bisa dipakai login dari perangkat mana saja
+      // Sinkronkan juga ke Google Sheets (Akun_Role & Daftar_Kegiatan) agar berlaku di semua perangkat
       const tokenUsername = `token_${foundKeg.idKegiatan.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
       const roleLabel = `Admin Kegiatan: ${foundKeg.namaKegiatan}`;
       const newAccountRow = {
@@ -4277,7 +4529,25 @@
       };
 
       try {
-        await apiUpsertAkunRole(tokenUsername, newAccountRow);
+        const syncTasks = [apiUpsertAkunRole(tokenUsername, newAccountRow)];
+        const baseUrl = getApiBaseUrl();
+        if (isGoogleAppsScriptUrl(baseUrl)) {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          syncTasks.push(
+            fetch(`${baseUrl}${sep}sheet=Daftar_Kegiatan`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'upsert',
+                sheet: 'Daftar_Kegiatan',
+                keyColumn: 'idKegiatan',
+                keyValue: foundKeg.idKegiatan,
+                data: [serializeKegiatanForSheet(foundKeg)]
+              })
+            })
+          );
+        }
+        await Promise.all(syncTasks);
         const existingIdx = AppState.accountsRole.findIndex(a => (a.username || '').toLowerCase() === tokenUsername);
         if (existingIdx >= 0) {
           AppState.accountsRole[existingIdx] = newAccountRow;
@@ -4285,9 +4555,9 @@
           AppState.accountsRole.push(newAccountRow);
         }
         saveLocalCache('Akun_Role', AppState.accountsRole);
-        showToast(`Kode Token "${newToken}" berhasil diaktifkan & disinkronkan ke Google Sheets untuk "${foundKeg.namaKegiatan}"!`, 'success');
+        showToast(`Pengaturan acara & token "${newToken}" berhasil disimpan untuk "${foundKeg.namaKegiatan}"!`, 'success');
       } catch (err) {
-        console.warn('Peringatan sinkronisasi token ke Google Sheets:', err);
+        console.warn('Peringatan sinkronisasi token/link ke Google Sheets:', err);
         const existingIdx = AppState.accountsRole.findIndex(a => (a.username || '').toLowerCase() === tokenUsername);
         if (existingIdx >= 0) {
           AppState.accountsRole[existingIdx] = newAccountRow;
@@ -4295,10 +4565,10 @@
           AppState.accountsRole.push(newAccountRow);
         }
         saveLocalCache('Akun_Role', AppState.accountsRole);
-        showToast(`Kode Token "${newToken}" disimpan untuk "${foundKeg.namaKegiatan}".`, 'success');
+        showToast(`Pengaturan acara & token "${newToken}" disimpan untuk "${foundKeg.namaKegiatan}".`, 'success');
       } finally {
         if (btnSave) btnSave.disabled = false;
-        if (btnText) btnText.textContent = 'Simpan Token';
+        if (btnText) btnText.textContent = 'Simpan';
         renderEventTokensManager();
       }
     }
@@ -4483,31 +4753,46 @@
       const batasToleransi = batasTolInput && batasTolInput.value ? batasTolInput.value.trim() : calculateToleranceFromJamMulai(jamMulai, 10);
       const jamSelesai = jamSelesaiInput && jamSelesaiInput.value ? jamSelesaiInput.value.trim() : calculateToleranceFromJamMulai(jamMulai, 120);
 
+      const linkOnlineInput = document.getElementById('inputLinkOnlineBaru');
+      const rawLinkOnline = linkOnlineInput ? linkOnlineInput.value.trim() : '';
+      const linkOnline = normalizeOnlineMeetingUrl(rawLinkOnline);
+      if (rawLinkOnline && !linkOnline) {
+        showToast('Format link meeting online tidak valid. Contoh: https://meet.google.com/xxx-xxxx-xxx', 'error');
+        return;
+      }
+
       saveEventEndTime(nama, jamSelesai);
-      const newRow = { idKegiatan, namaKegiatan: nama, tanggal, jamMulai, batasToleransi, jamSelesai, lokasi, status };
+      if (linkOnline) {
+        saveStoredEventOnlineLink(idKegiatan, linkOnline);
+        saveStoredEventOnlineLink(nama, linkOnline);
+      }
+      const newRow = { idKegiatan, namaKegiatan: nama, tanggal, jamMulai, batasToleransi, jamSelesai, lokasi, linkOnline, status };
 
       const submitBtn = document.getElementById('btnSubmitKegiatanBaru');
       const submitText = document.getElementById('btnSubmitKegiatanText');
       submitBtn.disabled = true;
-      submitText.textContent = 'Menyimpan ke Google Sheets...';
+      submitText.textContent = 'Menyimpan...';
 
       try {
-        await apiPostSheet('Daftar_Kegiatan', newRow);
+        await apiPostSheet('Daftar_Kegiatan', serializeKegiatanForSheet(newRow));
 
         AppState.daftarKegiatan.push(newRow);
         saveLocalCache('Daftar_Kegiatan', AppState.daftarKegiatan);
         populateKegiatanDropdowns();
 
-        // Otomatis siapkan token untuk acara baru & pilih di panel token
+        // Otomatis siapkan token & link online untuk acara baru di panel kelola
         const generatedToken = getEventToken(newRow);
         const selectTokenTarget = document.getElementById('selectKegiatanTokenTarget');
         const inputToken = document.getElementById('inputCustomTokenKegiatan');
+        const inputLinkEdit = document.getElementById('inputLinkOnlineEdit');
         if (selectTokenTarget) selectTokenTarget.value = newRow.idKegiatan;
         if (inputToken) inputToken.value = generatedToken;
+        if (inputLinkEdit) inputLinkEdit.value = newRow.linkOnline || '';
 
         // Reset form
         document.getElementById('inputNamaKegiatanBaru').value = '';
         document.getElementById('inputLokasiKegiatanBaru').value = '';
+        if (linkOnlineInput) linkOnlineInput.value = '';
         if (jamMulaiInput) jamMulaiInput.value = '08:00';
         if (batasTolInput) batasTolInput.value = '08:10';
 
@@ -6340,6 +6625,7 @@
       if (kegiatanObj.jamMulai) params.set('mulai', kegiatanObj.jamMulai.trim());
       if (kegiatanObj.batasToleransi) params.set('tol', kegiatanObj.batasToleransi.trim());
       if (kegiatanObj.lokasi) params.set('lok', kegiatanObj.lokasi.trim());
+      if (kegiatanObj.linkOnline) params.set('meet', kegiatanObj.linkOnline.trim());
       return `${base}?${params.toString()}`;
     }
 
@@ -6629,6 +6915,7 @@
             jamMulai,
             batasToleransi: batasTol,
             lokasi: String(params.get('lok') || 'Lokasi Acara').trim(),
+            linkOnline: normalizeOnlineMeetingUrl(params.get('meet') || ''),
             status: 'Aktif',
             _fromQrInstant: true
           };
