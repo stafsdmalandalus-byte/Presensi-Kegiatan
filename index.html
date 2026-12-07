@@ -1903,6 +1903,7 @@
       isSubmitting: false,
       isCheckingCamera: false,
       rekapFilterKegiatan: '',
+      rekapFilterKegiatanId: '',
       rekapSearchQuery: '',
       activeRekapTab: 'sudah', // 'sudah' | 'belum'
       rekapFilterUnitBelum: 'SEMUA',
@@ -2662,50 +2663,189 @@
     }
 
     // ==========================================
-    // 5. MULTI-KEGIATAN & DAFTAR_KEGIATAN
+    // 5. MULTI-KEGIATAN & DAFTAR_KEGIATAN (DATE + ID AWARE)
     // ==========================================
-    function getDeviceLockRecordForEvent(eventName) {
-      if (!eventName) return null;
-      const lockKey = `LOCK_${eventName}`;
-      const localData = localStorage.getItem(lockKey);
+    function normalizeDateToISO(str) {
+      const s = String(str || '').trim();
+      if (!s) return '';
+      // Format YYYY-MM-DD atau YYYY/MM/DD
+      const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+      }
+      // Format DD/MM/YYYY atau DD-MM-YYYY (termasuk timestamp "06/12/2026 08:15:22 WIB")
+      const idMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (idMatch) {
+        const d = parseInt(idMatch[1], 10);
+        const m = parseInt(idMatch[2], 10);
+        if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          return `${idMatch[3]}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      return '';
+    }
+
+    function resolveKegiatanObject(kegiatanObjOrName) {
+      if (kegiatanObjOrName && typeof kegiatanObjOrName === 'object') {
+        return kegiatanObjOrName;
+      }
+      const key = String(kegiatanObjOrName || '').trim().toLowerCase();
+      if (!key) return null;
+      const list = AppState.daftarKegiatan || [];
+      return (
+        list.find(k => String(k.idKegiatan || '').trim().toLowerCase() === key) ||
+        list.find(k => String(k.namaKegiatan || '').trim().toLowerCase() === key && (k.status || '').trim().toLowerCase() === 'aktif') ||
+        list.find(k => String(k.namaKegiatan || '').trim().toLowerCase() === key) ||
+        { idKegiatan: '', namaKegiatan: String(kegiatanObjOrName || '').trim(), tanggal: '' }
+      );
+    }
+
+    function getEventLockKey(kegiatanObjOrName) {
+      const k = resolveKegiatanObject(kegiatanObjOrName);
+      if (!k) return '';
+      const isoDate = normalizeDateToISO(k.tanggal);
+      const idPart = String(k.idKegiatan || '').trim();
+      if (idPart) {
+        return isoDate ? `LOCK_${idPart}__${isoDate}` : `LOCK_${idPart}`;
+      }
+      const namePart = String(k.namaKegiatan || '').trim();
+      return isoDate ? `LOCK_${namePart}__${isoDate}` : `LOCK_${namePart}`;
+    }
+
+    function doesLogMatchKegiatan(log, kegiatanObjOrName) {
+      const k = resolveKegiatanObject(kegiatanObjOrName);
+      if (!log || !k) return false;
+
+      const logName = String(log.kegiatan || '').trim().toLowerCase();
+      const eventName = String(k.namaKegiatan || '').trim().toLowerCase();
+      if (!eventName || logName !== eventName) return false;
+
+      // Jika log menyimpan idKegiatan dan acara punya idKegiatan -> wajib cocok persis
+      const logId = String(log.idKegiatan || '').trim().toLowerCase();
+      const eventId = String(k.idKegiatan || '').trim().toLowerCase();
+      if (logId && eventId) {
+        return logId === eventId;
+      }
+
+      // Bedakan kegiatan rutin dengan nama sama berdasarkan tanggal kegiatan vs tanggal waktu presensi
+      const eventDate = normalizeDateToISO(k.tanggal);
+      const logDate = normalizeDateToISO(log.waktu);
+      if (eventDate && logDate) {
+        return logDate === eventDate;
+      }
+
+      return true;
+    }
+
+    function resolveRekapFilterKegiatanObj() {
+      const list = AppState.daftarKegiatan || [];
+      const acc = AppState.currentAccount;
+      const targetId = String(
+        AppState.rekapFilterKegiatanId ||
+        (acc && acc.idKegiatanTarget) ||
+        ''
+      ).trim().toLowerCase();
+
+      if (targetId) {
+        const byId = list.find(k => String(k.idKegiatan || '').trim().toLowerCase() === targetId);
+        if (byId) return byId;
+      }
+
+      const targetName = String(AppState.rekapFilterKegiatan || '').trim().toLowerCase();
+      if (!targetName) return null;
+
+      // Utamakan yang berstatus Aktif, lalu yang terbaru (bagian akhir daftar)
+      const matchingByName = list.filter(k => String(k.namaKegiatan || '').trim().toLowerCase() === targetName);
+      if (matchingByName.length === 0) {
+        return { idKegiatan: '', namaKegiatan: AppState.rekapFilterKegiatan, tanggal: '' };
+      }
+      const activeMatch = [...matchingByName].reverse().find(k => (k.status || '').trim().toLowerCase() === 'aktif');
+      return activeMatch || matchingByName[matchingByName.length - 1];
+    }
+
+    function filterLogsForRekap(logs) {
+      const source = Array.isArray(logs) ? logs : [];
+      if (!AppState.rekapFilterKegiatan && !AppState.rekapFilterKegiatanId) {
+        return source;
+      }
+      const filterObj = resolveRekapFilterKegiatanObj();
+      if (filterObj) {
+        return source.filter(l => doesLogMatchKegiatan(l, filterObj));
+      }
+      const target = String(AppState.rekapFilterKegiatan || '').trim().toLowerCase();
+      return source.filter(l => String(l.kegiatan || '').trim().toLowerCase() === target);
+    }
+
+    function getDeviceLockRecordForEvent(kegiatanObjOrName) {
+      const k = resolveKegiatanObject(kegiatanObjOrName);
+      if (!k || !k.namaKegiatan) return null;
+
+      const primaryKey = getEventLockKey(k);
+      const legacyKey = `LOCK_${k.namaKegiatan}`;
+      let usedKey = primaryKey;
       let matchedRecord = null;
 
-      if (localData) {
+      const primaryRaw = primaryKey ? localStorage.getItem(primaryKey) : null;
+      if (primaryRaw) {
         try {
-          matchedRecord = JSON.parse(localData);
-        } catch (e) {
-          matchedRecord = { nama: 'Pegawai', kegiatan: eventName, waktu: 'Tersimpan', deviceId: AppState.deviceId };
-        }
-
-        // Jika data Log_Presensi sudah tersinkronisasi dari server dan bukan fallback offline,
-        // cek apakah data presensi pegawai ini masih ada di server.
-        // Jika sudah dihapus oleh Admin/Petugas karena salah presensi, buka kunci perangkat otomatis!
-        if (AppState.logPresensiSyncedFromServer && matchedRecord && !matchedRecord.localOnlyFallback) {
-          const eventLower = eventName.trim().toLowerCase();
-          const localId = String(matchedRecord.idPegawai || '').trim().toLowerCase();
-          const localNama = String(matchedRecord.nama || '').trim().toLowerCase();
-          const stillExistsOnServer = AppState.logPresensi.some(log => {
-            if ((log.kegiatan || '').trim().toLowerCase() !== eventLower) return false;
-            const sameDevice = (log.deviceId || '').trim() === AppState.deviceId;
-            const sameId = localId && String(log.idPegawai || '').trim().toLowerCase() === localId;
-            const sameNama = localNama && String(log.nama || '').trim().toLowerCase() === localNama;
-            return sameDevice || sameId || sameNama;
-          });
-          if (!stillExistsOnServer) {
-            localStorage.removeItem(lockKey);
-            matchedRecord = null;
+          const parsed = JSON.parse(primaryRaw);
+          if (doesLogMatchKegiatan(parsed, k) || (parsed && parsed.idKegiatan && k.idKegiatan && parsed.idKegiatan === k.idKegiatan)) {
+            matchedRecord = parsed;
+          } else {
+            localStorage.removeItem(primaryKey);
           }
+        } catch (e) {
+          matchedRecord = { nama: 'Pegawai', kegiatan: k.namaKegiatan, idKegiatan: k.idKegiatan || '', waktu: 'Tersimpan', deviceId: AppState.deviceId };
+        }
+      }
+
+      // Backward compatibility untuk kunci lama ("LOCK_<namaKegiatan>") HANYA jika tanggal/ID-nya memang cocok dengan acara ini
+      if (!matchedRecord && legacyKey !== primaryKey) {
+        const legacyRaw = localStorage.getItem(legacyKey);
+        if (legacyRaw) {
+          try {
+            const parsedLegacy = JSON.parse(legacyRaw);
+            if (doesLogMatchKegiatan(parsedLegacy, k)) {
+              matchedRecord = parsedLegacy;
+              usedKey = legacyKey;
+            }
+          } catch (e) {
+            // Abaikan format kunci lama tanpa tanggal agar tidak mengunci acara baru
+          }
+        }
+      }
+
+      // Jika data Log_Presensi sudah tersinkronisasi dari server dan bukan fallback offline,
+      // pastikan catatan masih ada di server (jika dihapus Admin/Petugas, buka kunci otomatis)
+      if (matchedRecord && AppState.logPresensiSyncedFromServer && !matchedRecord.localOnlyFallback) {
+        const localId = String(matchedRecord.idPegawai || '').trim().toLowerCase();
+        const localNama = String(matchedRecord.nama || '').trim().toLowerCase();
+        const localWaktu = String(matchedRecord.waktu || '').trim();
+        const stillExistsOnServer = AppState.logPresensi.some(log => {
+          const sameExactTimestamp = localWaktu && String(log.waktu || '').trim() === localWaktu &&
+            String(log.kegiatan || '').trim().toLowerCase() === String(k.namaKegiatan || '').trim().toLowerCase();
+          if (!sameExactTimestamp && !doesLogMatchKegiatan(log, k)) return false;
+          const sameDevice = (log.deviceId || '').trim() === AppState.deviceId;
+          const sameId = localId && String(log.idPegawai || '').trim().toLowerCase() === localId;
+          const sameNama = localNama && String(log.nama || '').trim().toLowerCase() === localNama;
+          return sameDevice || sameId || sameNama;
+        });
+        if (!stillExistsOnServer) {
+          localStorage.removeItem(usedKey);
+          matchedRecord = null;
         }
       }
 
       if (!matchedRecord && AppState.logPresensi.length > 0) {
         const found = AppState.logPresensi.find(log => {
-          return (log.kegiatan || '').trim().toLowerCase() === eventName.trim().toLowerCase() &&
+          return doesLogMatchKegiatan(log, k) &&
                  (log.deviceId || '').trim() === AppState.deviceId;
         });
         if (found) {
           matchedRecord = found;
-          localStorage.setItem(lockKey, JSON.stringify(found));
+          if (primaryKey) {
+            localStorage.setItem(primaryKey, JSON.stringify({ ...found, idKegiatan: k.idKegiatan || found.idKegiatan || '' }));
+          }
         }
       }
 
@@ -2752,10 +2892,10 @@
       }
 
       container.innerHTML = activeList.map(k => {
-        const isLocked = Boolean(getDeviceLockRecordForEvent(k.namaKegiatan));
+        const isLocked = Boolean(getDeviceLockRecordForEvent(k));
         const jam = k.jamMulai || '08:00';
         const tol = k.batasToleransi || calculateToleranceFromJamMulai(jam, 10);
-        const safeNameAttr = escapeHtml(k.namaKegiatan || '').replace(/'/g, '&#39;');
+        const safeKeyAttr = escapeHtml(k.idKegiatan || k.namaKegiatan || '').replace(/'/g, '&#39;');
 
         const cardStyle = isLocked
           ? 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-400'
@@ -2768,7 +2908,7 @@
         return `
           <button
             type="button"
-            onclick="selectKegiatanFromPicker('${safeNameAttr}')"
+            onclick="selectKegiatanFromPicker('${safeKeyAttr}')"
             class="group w-full text-left p-4 rounded-xl border ${cardStyle} transition-all duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div class="space-y-1 min-w-0">
@@ -2811,14 +2951,15 @@
 
       const adminFilterEl = document.getElementById('adminFilterKegiatanSelect');
 
-      // Pertahankan pilihan hanya jika user sudah memilih kegiatan & masih berstatus Aktif.
-      // Pada saat awal buka aplikasi (AppState.selectedKegiatan === null), JANGAN pilih otomatis
-      // agar pegawai secara sadar memilih kegiatan terlebih dahulu di halaman Pilih Kegiatan.
+      // Pertahankan pilihan berdasarkan idKegiatan terlebih dahulu (agar tidak tertukar dengan acara lama yang namanya sama)
       if (AppState.selectedKegiatan) {
-        const matchedOnServer = AppState.daftarKegiatan.find(k =>
-          (k.idKegiatan && AppState.selectedKegiatan.idKegiatan && String(k.idKegiatan).trim().toLowerCase() === String(AppState.selectedKegiatan.idKegiatan).trim().toLowerCase()) ||
-          (k.namaKegiatan || '').trim().toLowerCase() === (AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase()
-        );
+        const selId = String(AppState.selectedKegiatan.idKegiatan || '').trim().toLowerCase();
+        const selName = String(AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase();
+        const matchedOnServer =
+          (selId ? AppState.daftarKegiatan.find(k => String(k.idKegiatan || '').trim().toLowerCase() === selId) : null) ||
+          AppState.daftarKegiatan.find(k => (k.namaKegiatan || '').trim().toLowerCase() === selName && (k.status || '').trim().toLowerCase() === 'aktif') ||
+          AppState.daftarKegiatan.find(k => (k.namaKegiatan || '').trim().toLowerCase() === selName);
+
         if (matchedOnServer) {
           if ((matchedOnServer.status || '').trim().toLowerCase() === 'aktif') {
             AppState.selectedKegiatan = matchedOnServer;
@@ -2842,14 +2983,22 @@
       if (adminFilterEl) {
         if (isTokenLocked) {
           const lockedName = acc.kegiatanTarget;
-          adminFilterEl.innerHTML = `<option value="${escapeHtml(lockedName)}" selected>🔒 ${escapeHtml(lockedName)} (Sesuai Token: ${escapeHtml(acc.tokenAkses || '-')})</option>`;
+          const lockedId = acc.idKegiatanTarget || lockedName;
+          adminFilterEl.innerHTML = `<option value="${escapeHtml(lockedId)}" selected>🔒 ${escapeHtml(lockedName)} (Sesuai Token: ${escapeHtml(acc.tokenAkses || '-')})</option>`;
           adminFilterEl.disabled = true;
           AppState.rekapFilterKegiatan = lockedName;
+          if (acc.idKegiatanTarget) AppState.rekapFilterKegiatanId = acc.idKegiatanTarget;
         } else {
           adminFilterEl.disabled = false;
-          adminFilterEl.innerHTML = `<option value="">Semua Kegiatan</option>` + AppState.daftarKegiatan.map(k => `
-            <option value="${escapeHtml(k.namaKegiatan)}" ${k.namaKegiatan === AppState.rekapFilterKegiatan ? 'selected' : ''}>${escapeHtml(k.namaKegiatan)} (${escapeHtml((k.status || '-').trim())})</option>
-          `).join('');
+          const activeFilterVal = AppState.rekapFilterKegiatanId || '';
+          adminFilterEl.innerHTML = `<option value="">Semua Kegiatan</option>` + AppState.daftarKegiatan.map(k => {
+            const val = k.idKegiatan || k.namaKegiatan;
+            const isSel = activeFilterVal
+              ? val === activeFilterVal
+              : (k.namaKegiatan === AppState.rekapFilterKegiatan && !AppState.rekapFilterKegiatanId);
+            const datePart = k.tanggal ? ` · ${k.tanggal}` : '';
+            return `<option value="${escapeHtml(val)}" ${isSel ? 'selected' : ''}>${escapeHtml(k.namaKegiatan)}${escapeHtml(datePart)} (${escapeHtml((k.status || '-').trim())})</option>`;
+          }).join('');
         }
       }
 
@@ -2913,7 +3062,7 @@
         if (lokasiEl) lokasiEl.textContent = k.lokasi || 'Lokasi Terdaftar';
         if (tanggalEl) tanggalEl.textContent = k.tanggal || '-';
         if (idEl) idEl.textContent = k.idKegiatan || 'KEG';
-        const lockKey = `LOCK_${k.namaKegiatan}`;
+        const lockKey = getEventLockKey(k);
         if (lockBadge) {
           lockBadge.textContent = '';
           lockBadge.classList.add('hidden');
@@ -2965,11 +3114,13 @@
       }
     }
 
-    function selectKegiatanFromPicker(selectedName) {
-      const found = AppState.daftarKegiatan.find(k =>
-        (k.namaKegiatan || '').trim() === String(selectedName || '').trim() &&
-        (k.status || '').trim().toLowerCase() === 'aktif'
-      );
+    function selectKegiatanFromPicker(selectedIdOrName) {
+      const target = String(selectedIdOrName || '').trim();
+      const targetLower = target.toLowerCase();
+      const activeEvents = AppState.daftarKegiatan.filter(k => (k.status || '').trim().toLowerCase() === 'aktif');
+      const found =
+        activeEvents.find(k => String(k.idKegiatan || '').trim().toLowerCase() === targetLower) ||
+        activeEvents.find(k => (k.namaKegiatan || '').trim().toLowerCase() === targetLower);
       if (!found) {
         showToast('Kegiatan tidak ditemukan atau sudah tidak aktif.', 'warning');
         return;
@@ -3075,8 +3226,8 @@
       if (pickerCard) pickerCard.classList.add('hidden');
 
       const eventName = AppState.selectedKegiatan.namaKegiatan;
-      const lockKey = `LOCK_${eventName}`;
-      const matchedRecord = getDeviceLockRecordForEvent(eventName);
+      const lockKey = getEventLockKey(AppState.selectedKegiatan);
+      const matchedRecord = getDeviceLockRecordForEvent(AppState.selectedKegiatan);
 
       if (matchedRecord) {
         // SUDAH ABSEN DI ACARA INI -> Sembunyikan form, tampilkan kartu bukti
@@ -3246,11 +3397,10 @@
       document.getElementById('selectedId').textContent = `ID: ${emp.idPegawai}${emp.jabatan ? ' • ' + emp.jabatan : ''}`;
       selectedCard.classList.remove('hidden');
 
-      // Check if this person already logged for this selected activity
+      // Check if this person already logged for this selected activity (membedakan berdasarkan ID & tanggal acara)
       if (AppState.selectedKegiatan) {
-        const targetKegiatan = AppState.selectedKegiatan.namaKegiatan.trim().toLowerCase();
         const duplicateLog = AppState.logPresensi.find(log => {
-          return (log.kegiatan || '').trim().toLowerCase() === targetKegiatan &&
+          return doesLogMatchKegiatan(log, AppState.selectedKegiatan) &&
                  ((log.idPegawai || '').trim() === emp.idPegawai ||
                   (log.nama || '').trim().toLowerCase() === emp.nama.trim().toLowerCase());
         });
@@ -3727,17 +3877,18 @@
       }
 
       const activeEventName = AppState.selectedKegiatan.namaKegiatan;
-      const lockKey = `LOCK_${activeEventName}`;
+      const activeEventId = AppState.selectedKegiatan.idKegiatan || '';
+      const lockKey = getEventLockKey(AppState.selectedKegiatan);
 
-      // Check per-event lock
-      if (localStorage.getItem(lockKey)) {
+      // Check per-event lock (berdasarkan ID & tanggal kegiatan agar acara rutin tidak bentrok)
+      if (getDeviceLockRecordForEvent(AppState.selectedKegiatan)) {
         showToast(`Perangkat ini sudah mencatat kehadiran untuk kegiatan "${activeEventName}"!`, 'error');
         checkEventLockStatus();
         return;
       }
 
       const duplicateUser = AppState.logPresensi.find(log => {
-        return (log.kegiatan || '').trim().toLowerCase() === activeEventName.trim().toLowerCase() &&
+        return doesLogMatchKegiatan(log, AppState.selectedKegiatan) &&
                ((log.idPegawai || '').trim() === AppState.selectedPegawai.idPegawai ||
                 (log.nama || '').trim().toLowerCase() === AppState.selectedPegawai.nama.trim().toLowerCase());
       });
@@ -3748,15 +3899,13 @@
       }
 
       const now = new Date();
-      const formattedWaktu = now.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      }) + ' ' + now.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }) + ' WIB';
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const formattedWaktu = `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss} WIB`;
 
       // Evaluasi otomatis status Terlambat jika status "Hadir"
       let finalStatusKehadiran = AppState.selectedStatusKehadiran || 'Hadir';
@@ -3773,6 +3922,7 @@
       const rowData = {
         waktu: formattedWaktu,
         kegiatan: activeEventName,
+        idKegiatan: activeEventId,
         idPegawai: AppState.selectedPegawai.idPegawai,
         nama: AppState.selectedPegawai.nama,
         unit: AppState.selectedPegawai.unit,
@@ -3954,6 +4104,7 @@
     function handleAdminLogout() {
       AppState.currentAccount = null;
       AppState.rekapFilterKegiatan = '';
+      AppState.rekapFilterKegiatanId = '';
       sessionStorage.removeItem('presensi_auth_account');
       document.getElementById('adminPinCard').classList.remove('hidden');
       document.getElementById('adminDashboardPanel').classList.add('hidden');
@@ -4069,8 +4220,9 @@
         updateLockedEventToggleBtnUI(acc.kegiatanTarget);
 
         AppState.rekapFilterKegiatan = acc.kegiatanTarget;
+        AppState.rekapFilterKegiatanId = acc.idKegiatanTarget || '';
         if (adminFilterEl) {
-          adminFilterEl.innerHTML = `<option value="${escapeHtml(acc.kegiatanTarget)}" selected>🔒 ${escapeHtml(acc.kegiatanTarget)} (Sesuai Token: ${escapeHtml(acc.tokenAkses || acc.pin)})</option>`;
+          adminFilterEl.innerHTML = `<option value="${escapeHtml(acc.idKegiatanTarget || acc.kegiatanTarget)}" selected>🔒 ${escapeHtml(acc.kegiatanTarget)} (Sesuai Token: ${escapeHtml(acc.tokenAkses || acc.pin)})</option>`;
           adminFilterEl.disabled = true;
         }
       } else {
@@ -4182,6 +4334,7 @@
       AppState.currentAccount.idKegiatanTarget = found.idKegiatan;
       AppState.currentAccount.tokenAkses = token;
       AppState.rekapFilterKegiatan = found.namaKegiatan;
+      AppState.rekapFilterKegiatanId = found.idKegiatan;
       sessionStorage.setItem('presensi_auth_account', JSON.stringify(AppState.currentAccount));
 
       applyRolePermissionsUI();
@@ -4204,6 +4357,7 @@
       delete AppState.currentAccount.idKegiatanTarget;
       delete AppState.currentAccount.tokenAkses;
       AppState.rekapFilterKegiatan = '';
+      AppState.rekapFilterKegiatanId = '';
       sessionStorage.setItem('presensi_auth_account', JSON.stringify(AppState.currentAccount));
       applyRolePermissionsUI();
       showToast('Rekap ditutup. Silakan pilih atau masukkan Kode Token Acara yang ingin dicek.', 'info');
@@ -4765,9 +4919,12 @@
         return;
       }
 
-      // Generate ID e.g. KEG-004
-      const nextNum = AppState.daftarKegiatan.length + 1;
-      const idKegiatan = `KEG-${String(nextNum).padStart(3, '0')}`;
+      // Generate ID unik (ambil nomor tertinggi yang ada + 1 agar tidak pernah bentrok jika ada baris dihapus)
+      const maxExistingNum = (AppState.daftarKegiatan || []).reduce((max, item) => {
+        const m = String(item.idKegiatan || '').match(/(\d+)$/);
+        return m ? Math.max(max, parseInt(m[1], 10)) : max;
+      }, AppState.daftarKegiatan.length);
+      const idKegiatan = `KEG-${String(maxExistingNum + 1).padStart(3, '0')}`;
       const jamMulaiInput = document.getElementById('inputJamMulaiBaru');
       const batasTolInput = document.getElementById('inputBatasToleransiBaru');
       const jamSelesaiInput = document.getElementById('inputJamSelesaiBaru');
@@ -4852,13 +5009,15 @@
         showToast('Pilih salah satu kegiatan terlebih dahulu di tab Pegawai, atau klik "Bersihkan Semua Kunci".', 'warning');
         return;
       }
-      const eventName = AppState.selectedKegiatan.namaKegiatan;
-      const lockKey = `LOCK_${eventName}`;
-      localStorage.removeItem(lockKey);
+      const eventObj = AppState.selectedKegiatan;
+      const eventName = eventObj.namaKegiatan;
+      const lockKey = getEventLockKey(eventObj);
+      if (lockKey) localStorage.removeItem(lockKey);
+      localStorage.removeItem(`LOCK_${eventName}`);
 
       // Filter out matching record in local state for testing
       AppState.logPresensi = AppState.logPresensi.filter(l => {
-        return !( (l.kegiatan || '').trim().toLowerCase() === eventName.trim().toLowerCase() &&
+        return !( doesLogMatchKegiatan(l, eventObj) &&
                   (l.deviceId || '').trim() === AppState.deviceId );
       });
 
@@ -4866,7 +5025,7 @@
       updateAdminStats();
       renderRekapTable();
 
-      showToast(`Kunci "${lockKey}" pada device ini telah direset!`, 'success');
+      showToast(`Kunci presensi pada acara "${eventName}" telah direset!`, 'success');
     }
 
     function resetAllLocalLocks() {
@@ -4903,12 +5062,7 @@
     }
 
     function updateAdminStats() {
-      let list = AppState.logPresensi;
-      const targetKegiatan = (AppState.rekapFilterKegiatan || (AppState.selectedKegiatan ? AppState.selectedKegiatan.namaKegiatan : '')).trim().toLowerCase();
-
-      if (AppState.rekapFilterKegiatan) {
-        list = list.filter(l => (l.kegiatan || '').trim().toLowerCase() === AppState.rekapFilterKegiatan.trim().toLowerCase());
-      }
+      const list = filterLogsForRekap(AppState.logPresensi);
 
       let countHadir = 0;
       let countIzinSakit = 0;
@@ -4940,14 +5094,14 @@
       const badgeSudah = document.getElementById('badgeCountSudahPresensi');
       if (badgeSudah) badgeSudah.textContent = list.length;
 
-      // Hitung pegawai yang belum presensi pada kegiatan ini
+      // Hitung pegawai yang belum presensi pada kegiatan ini (date + ID aware)
       const attendedSet = new Set();
-      AppState.logPresensi.forEach(log => {
-        const logKeg = (log.kegiatan || '').trim().toLowerCase();
-        if (!targetKegiatan || logKeg === targetKegiatan) {
-          if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
-          if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
-        }
+      const targetLogsForBelum = (AppState.rekapFilterKegiatan || AppState.rekapFilterKegiatanId)
+        ? list
+        : (AppState.selectedKegiatan ? AppState.logPresensi.filter(l => doesLogMatchKegiatan(l, AppState.selectedKegiatan)) : AppState.logPresensi);
+      targetLogsForBelum.forEach(log => {
+        if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
+        if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
       });
 
       const unrecordedAll = AppState.masterPegawai.filter(emp => {
@@ -4965,11 +5119,26 @@
       const roleLower = acc ? (acc.role || '').toLowerCase() : '';
       if (acc && (roleLower === 'admin kegiatan' || roleLower.includes('panitia') || roleLower.includes('petugas')) && acc.kegiatanTarget) {
         AppState.rekapFilterKegiatan = acc.kegiatanTarget;
-        event.target.value = acc.kegiatanTarget;
+        AppState.rekapFilterKegiatanId = acc.idKegiatanTarget || '';
+        event.target.value = acc.idKegiatanTarget || acc.kegiatanTarget;
         showToast(`Akses rekap terkunci khusus untuk kegiatan "${acc.kegiatanTarget}" sesuai token.`, 'warning');
         return;
       }
-      AppState.rekapFilterKegiatan = (event.target.value || '').trim();
+      const val = (event.target.value || '').trim();
+      if (!val) {
+        AppState.rekapFilterKegiatan = '';
+        AppState.rekapFilterKegiatanId = '';
+      } else {
+        const found = (AppState.daftarKegiatan || []).find(k => String(k.idKegiatan || '').trim() === val) ||
+                      (AppState.daftarKegiatan || []).find(k => String(k.namaKegiatan || '').trim() === val);
+        if (found) {
+          AppState.rekapFilterKegiatan = found.namaKegiatan;
+          AppState.rekapFilterKegiatanId = found.idKegiatan || '';
+        } else {
+          AppState.rekapFilterKegiatan = val;
+          AppState.rekapFilterKegiatanId = '';
+        }
+      }
       updateAdminStats();
       if (AppState.activeRekapTab === 'belum') {
         renderBelumPresensiTable();
@@ -5119,14 +5288,23 @@
       }
       saveLocalCache('Log_Presensi', AppState.logPresensi);
 
-      // Jika record yang dihapus milik perangkat ini, hapus kunci LOCK_ lokal agar langsung bisa presensi ulang
+      // Jika record yang dihapus milik perangkat ini, hapus kunci LOCK_ lokal (baik format baru ID+tanggal maupun legacy)
       if (row.kegiatan) {
-        const lockKey = `LOCK_${row.kegiatan}`;
-        const localLockRaw = localStorage.getItem(lockKey);
-        if (localLockRaw) {
+        const keysToCheck = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('LOCK_')) keysToCheck.push(k);
+        }
+        keysToCheck.forEach(lockKey => {
+          const localLockRaw = localStorage.getItem(lockKey);
+          if (!localLockRaw) return;
           try {
             const parsedLock = JSON.parse(localLockRaw);
+            const sameEvent = String(parsedLock.kegiatan || '').trim().toLowerCase() === String(row.kegiatan || '').trim().toLowerCase();
+            if (!sameEvent) return;
+            const sameWaktu = row.waktu && parsedLock.waktu && String(parsedLock.waktu).trim() === String(row.waktu).trim();
             const sameLocalUser =
+              sameWaktu ||
               String(row.deviceId || '').trim() === AppState.deviceId ||
               (parsedLock.nama && String(parsedLock.nama).trim().toLowerCase() === String(row.nama || '').trim().toLowerCase()) ||
               (parsedLock.idPegawai && String(parsedLock.idPegawai).trim().toLowerCase() === String(row.idPegawai || '').trim().toLowerCase());
@@ -5134,11 +5312,11 @@
               localStorage.removeItem(lockKey);
             }
           } catch (e) {
-            if (String(row.deviceId || '').trim() === AppState.deviceId) {
+            if (lockKey === `LOCK_${row.kegiatan}` && String(row.deviceId || '').trim() === AppState.deviceId) {
               localStorage.removeItem(lockKey);
             }
           }
-        }
+        });
       }
 
       if (btnConfirm) btnConfirm.disabled = false;
@@ -5170,13 +5348,7 @@
         else thAksi.classList.add('hidden');
       }
 
-      let list = AppState.logPresensi;
-
-      // Filter by kegiatan if chosen
-      if (AppState.rekapFilterKegiatan) {
-        const target = AppState.rekapFilterKegiatan.toLowerCase();
-        list = list.filter(l => (l.kegiatan || '').toLowerCase() === target);
-      }
+      let list = filterLogsForRekap(AppState.logPresensi);
 
       // Filter by search query
       if (AppState.rekapSearchQuery) {
@@ -5292,16 +5464,15 @@
       if (!tbody) return;
 
       const currentEventName = AppState.rekapFilterKegiatan || (AppState.selectedKegiatan ? AppState.selectedKegiatan.namaKegiatan : '');
-      const targetKegiatan = currentEventName.trim().toLowerCase();
 
-      // Kumpulkan ID dan nama pegawai yang sudah tercatat hadir
+      // Kumpulkan ID dan nama pegawai yang sudah tercatat hadir (date + ID aware)
       const attendedSet = new Set();
-      AppState.logPresensi.forEach(log => {
-        const logKeg = (log.kegiatan || '').trim().toLowerCase();
-        if (!targetKegiatan || logKeg === targetKegiatan) {
-          if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
-          if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
-        }
+      const targetLogs = (AppState.rekapFilterKegiatan || AppState.rekapFilterKegiatanId)
+        ? filterLogsForRekap(AppState.logPresensi)
+        : (AppState.selectedKegiatan ? AppState.logPresensi.filter(l => doesLogMatchKegiatan(l, AppState.selectedKegiatan)) : AppState.logPresensi);
+      targetLogs.forEach(log => {
+        if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
+        if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
       });
 
       let unrecorded = AppState.masterPegawai.filter(emp => {
@@ -5402,10 +5573,7 @@
         return;
       }
 
-      let list = AppState.logPresensi;
-      if (AppState.rekapFilterKegiatan) {
-        list = list.filter(l => (l.kegiatan || '').toLowerCase() === AppState.rekapFilterKegiatan.toLowerCase());
-      }
+      const list = filterLogsForRekap(AppState.logPresensi);
 
       if (list.length === 0) {
         showToast('Tidak ada data presensi untuk diunduh.', 'warning');
@@ -5432,7 +5600,6 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       const filename = `Rekap_Presensi_${(AppState.rekapFilterKegiatan || 'Semua_Acara').replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
-
       link.setAttribute('href', url);
       link.setAttribute('download', filename);
       document.body.appendChild(link);
@@ -5445,15 +5612,14 @@
 
     function handleExportBelumCSV() {
       const currentEventName = AppState.rekapFilterKegiatan || (AppState.selectedKegiatan ? AppState.selectedKegiatan.namaKegiatan : 'Kegiatan');
-      const targetKegiatan = currentEventName.trim().toLowerCase();
 
       const attendedSet = new Set();
-      AppState.logPresensi.forEach(log => {
-        const logKeg = (log.kegiatan || '').trim().toLowerCase();
-        if (!targetKegiatan || logKeg === targetKegiatan) {
-          if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
-          if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
-        }
+      const targetLogs = (AppState.rekapFilterKegiatan || AppState.rekapFilterKegiatanId)
+        ? filterLogsForRekap(AppState.logPresensi)
+        : (AppState.selectedKegiatan ? AppState.logPresensi.filter(l => doesLogMatchKegiatan(l, AppState.selectedKegiatan)) : AppState.logPresensi);
+      targetLogs.forEach(log => {
+        if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
+        if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
       });
 
       let unrecorded = AppState.masterPegawai.filter(emp => {
@@ -5889,18 +6055,21 @@
         eventName = AppState.daftarKegiatan[0].namaKegiatan;
       }
 
-      const targetLower = String(eventName || '').trim().toLowerCase();
-      const kegObj = (AppState.daftarKegiatan || []).find(
-        k => String(k.namaKegiatan || '').trim().toLowerCase() === targetLower
-      ) || null;
+      const kegObj = resolveRekapFilterKegiatanObj() ||
+        AppState.selectedKegiatan ||
+        (AppState.daftarKegiatan.length > 0 ? AppState.daftarKegiatan[AppState.daftarKegiatan.length - 1] : null);
 
+      const finalEventName = (kegObj && kegObj.namaKegiatan) || eventName;
       let logs = AppState.logPresensi || [];
-      if (targetLower) {
+      if (kegObj && kegObj.namaKegiatan) {
+        logs = logs.filter(l => doesLogMatchKegiatan(l, kegObj));
+      } else if (finalEventName) {
+        const targetLower = String(finalEventName).trim().toLowerCase();
         logs = logs.filter(l => String(l.kegiatan || '').trim().toLowerCase() === targetLower);
       }
 
       return {
-        eventName: eventName || 'Kegiatan Pesantren Islam Internasional Al-Andalus',
+        eventName: finalEventName || 'Kegiatan Pesantren Islam Internasional Al-Andalus',
         kegObj,
         logs
       };
@@ -6439,13 +6608,14 @@
     }
 
     async function triggerAutoWaReminderNow(isManualClick = false) {
-      const currentEventName = AppState.rekapFilterKegiatan || (AppState.selectedKegiatan ? AppState.selectedKegiatan.namaKegiatan : '');
-      const targetKegiatan = currentEventName.trim().toLowerCase();
-
+      const targetEventObj = resolveRekapFilterKegiatanObj() || AppState.selectedKegiatan || null;
+      const currentEventName = targetEventObj ? targetEventObj.namaKegiatan : (AppState.rekapFilterKegiatan || '');
       const attendedSet = new Set();
       AppState.logPresensi.forEach(log => {
-        const logKeg = (log.kegiatan || '').trim().toLowerCase();
-        if (!targetKegiatan || logKeg === targetKegiatan) {
+        const matchesEvent = targetEventObj
+          ? doesLogMatchKegiatan(log, targetEventObj)
+          : (!currentEventName || (log.kegiatan || '').trim().toLowerCase() === currentEventName.trim().toLowerCase());
+        if (matchesEvent) {
           if (log.idPegawai) attendedSet.add(String(log.idPegawai).trim().toLowerCase());
           if (log.nama) attendedSet.add(String(log.nama).trim().toLowerCase());
         }
@@ -7168,10 +7338,11 @@
       if (!kegParam) return;
 
       const targetLower = kegParam.toLowerCase();
-      const found = (AppState.daftarKegiatan || []).find(k =>
-        String(k.idKegiatan || '').trim().toLowerCase() === targetLower ||
-        String(k.namaKegiatan || '').trim().toLowerCase() === targetLower
-      );
+      const allEvents = AppState.daftarKegiatan || [];
+      const found =
+        allEvents.find(k => String(k.idKegiatan || '').trim().toLowerCase() === targetLower) ||
+        allEvents.find(k => String(k.namaKegiatan || '').trim().toLowerCase() === targetLower && (k.status || '').trim().toLowerCase() === 'aktif') ||
+        allEvents.find(k => String(k.namaKegiatan || '').trim().toLowerCase() === targetLower);
 
       switchTab('pegawai');
 
@@ -7187,13 +7358,16 @@
         // Jika sudah terbuka untuk kegiatan yang sama pada fase instan, cukup perbarui detail tanpa reset input user
         if (
           AppState.selectedKegiatan &&
-          (AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase() === (found.namaKegiatan || '').trim().toLowerCase()
+          (
+            (found.idKegiatan && AppState.selectedKegiatan.idKegiatan && String(AppState.selectedKegiatan.idKegiatan).trim().toLowerCase() === String(found.idKegiatan).trim().toLowerCase()) ||
+            (AppState.selectedKegiatan.namaKegiatan || '').trim().toLowerCase() === (found.namaKegiatan || '').trim().toLowerCase()
+          )
         ) {
           AppState.selectedKegiatan = found;
           updateActiveEventUI();
           return;
         }
-        selectKegiatanFromPicker(found.namaKegiatan);
+        selectKegiatanFromPicker(found.idKegiatan || found.namaKegiatan);
         return;
       }
 
